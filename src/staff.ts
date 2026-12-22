@@ -22,6 +22,13 @@ export const TICKET_STATUSES = every<Status<'patchTicketsById'>>()([
 	'closed',
 ]);
 export const BOARD_KINDS = { flat: 0, projects: 2 } as const;
+export const THREAD_ACTIONS = every<Json<operations['postThreadsByIdModerate']>['action']>()([
+	'pin',
+	'unpin',
+	'lock',
+	'unlock',
+	'delete',
+]);
 
 type Method = 'get' | 'post' | 'put' | 'patch' | 'delete';
 type StaffPath = {
@@ -76,6 +83,9 @@ export async function discoverStaff(conn: Connection): Promise<StaffScope[]> {
 	return STAFF_SCOPES.filter((s) => scopes.includes(s));
 }
 
+export const heldStaff = async (saved: { staff?: StaffScope[] } | null, conn: Connection) =>
+	saved ? (saved.staff ?? []) : discoverStaff(conn);
+
 export const missingScope = (scope: StaffScope) =>
 	new CliError(
 		'MISSING_SCOPE',
@@ -86,6 +96,9 @@ export const missingScope = (scope: StaffScope) =>
 const id = (n: number) => ({ id: n });
 
 export const moderate = {
+	thread: (api: Api, thread: number, action: (typeof THREAD_ACTIONS)[number]) =>
+		call(api.POST('/threads/{id}/moderate', { params: { path: id(thread) }, body: { action } })),
+
 	createTopic: (api: Api, topic: { slug: string; name: string; description: string }) =>
 		call(api.POST('/topics', { body: topic })),
 

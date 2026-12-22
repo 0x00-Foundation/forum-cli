@@ -14,7 +14,7 @@ async function connected(handlers: Record<string, Handler>, writes = false) {
 	const site = mockSite(handlers);
 	const conn = { site: 'https://forum.test', token: 'tok', kind: 'cli' as const, version: '0.2.0', fetch: site.fetch };
 	const [a, b] = InMemoryTransport.createLinkedPair();
-	await mcpServer(conn, writes).connect(a);
+	await mcpServer(conn, { writes, staff: [] }).connect(a);
 	const client = new Client({ name: 'test', version: '1' });
 	await client.connect(b);
 	const use = async (name: string, args: Record<string, unknown> = {}) => {

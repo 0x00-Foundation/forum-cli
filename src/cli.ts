@@ -13,7 +13,7 @@ import { CliError, usage } from './errors';
 import { style, type Style } from './format';
 import type { StaffScope } from './forum';
 import type { Io } from './io';
-import { discoverStaff, missingScope } from './staff';
+import { heldStaff, missingScope } from './staff';
 
 export const VERSION = pkg.version;
 export const BIN = '0x00-forum';
@@ -50,6 +50,7 @@ const OPTIONS = {
 	reply: { type: 'string' },
 	data: { type: 'string', short: 'd' },
 	'allow-writes': { type: 'boolean' },
+	'allow-staff': { type: 'boolean' },
 	scope: { type: 'string' },
 	'no-browser': { type: 'boolean' },
 	name: { type: 'string' },
@@ -104,9 +105,6 @@ export const connection = (io: Io, creds: Credentials, kind: ClientKind): Connec
 	fetch: io.fetch,
 });
 
-export const heldStaff = async (creds: Credentials, conn: Connection): Promise<StaffScope[]> =>
-	creds.saved ? (creds.saved.staff ?? []) : discoverStaff(conn);
-
 function help(s: Style, held: readonly StaffScope[]): string {
 	const shown = COMMANDS.filter((c) => !c.scope || held.includes(c.scope));
 	const groups = [...new Set(shown.map((c) => c.group))];
@@ -156,7 +154,8 @@ export async function run(argv: string[], io: Io): Promise<number> {
 		const print: Context['print'] = (value, human) =>
 			io.stdout(`${json ? JSON.stringify(value, null, 2) : human(value).join('\n')}\n`);
 		const conn = connection(io, creds, 'cli');
-		if (command.scope && !(await heldStaff(creds, conn)).includes(command.scope)) throw missingScope(command.scope);
+		if (command.scope && !(await heldStaff(creds.saved, conn)).includes(command.scope))
+			throw missingScope(command.scope);
 		await command.run({ args, opts, io, s, site: creds.site, conn, api: connect(conn), print, saved: creds.saved });
 		return 0;
 	} catch (e) {

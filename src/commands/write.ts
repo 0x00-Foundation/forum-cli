@@ -1,14 +1,10 @@
-import type { operations } from '../api/schema';
-import { every, id, oneOf, required } from '../args';
+import { id, oneOf, required } from '../args';
 import { call } from '../client';
 import type { Command, Context } from '../cli';
 import { usage } from '../errors';
-import { comment, postThread, TARGET_NAMES, THREAD_KINDS, upload, writeArticle, type Json } from '../forum';
+import { comment, postThread, TARGET_NAMES, THREAD_KINDS, upload, writeArticle } from '../forum';
 import { body, list, needBody } from '../input';
-
-type ModAction = Json<operations['postThreadsByIdModerate']>['action'];
-
-const ACTIONS = every<ModAction>()(['pin', 'unpin', 'lock', 'unlock', 'delete']);
+import { moderate, THREAD_ACTIONS } from '../staff';
 
 function created(ctx: Context, r: { url: string }, verb: string, hint?: string) {
 	ctx.print(r, () => [`${verb}: ${r.url}`, ...(hint ? [ctx.s.dim(hint)] : [])]);
@@ -72,9 +68,8 @@ export const writeCommands: Command[] = [
 		summary: 'Moderate a thread',
 		run: async (ctx) => {
 			const n = id(ctx.args[0]);
-			const action = oneOf(ACTIONS, required(ctx.args[1], 'action'), 'action')!;
-			const r = await call(ctx.api.POST('/threads/{id}/moderate', { params: { path: { id: n } }, body: { action } }));
-			done(ctx, r, 'Done.');
+			const action = oneOf(THREAD_ACTIONS, required(ctx.args[1], 'action'), 'action')!;
+			done(ctx, await moderate.thread(ctx.api, n, action), 'Done.');
 		},
 	},
 	{

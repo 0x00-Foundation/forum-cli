@@ -12,7 +12,7 @@ const skill = read('SKILL.md');
 async function toolNames() {
 	const conn = { site: 'https://forum.test', token: null, kind: 'mcp' as const, version: '0', fetch };
 	const [a, b] = InMemoryTransport.createLinkedPair();
-	await mcpServer(conn, true).connect(a);
+	await mcpServer(conn, { writes: true, staff: ['moderate', 'admin'] }).connect(a);
 	const client = new Client({ name: 'docs', version: '1' });
 	await client.connect(b);
 	return (await client.listTools()).tools.map((t) => t.name);
