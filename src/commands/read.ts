@@ -3,23 +3,11 @@ import { every, id, oneOf, page, required } from '../args';
 import { call } from '../client';
 import type { Command } from '../cli';
 import { absolute, date, plain } from '../format';
+import { article, LANGS, rfc, SEARCH_TYPES, SORTS, thread } from '../forum';
 import { articleLine, comments, more, rfcLine, threadLine } from '../render';
 
-type ThreadQuery = NonNullable<operations['getThreads']['parameters']['query']>;
-type SearchQuery = operations['getSearch']['parameters']['query'];
 type RfcQuery = NonNullable<operations['getRfcs']['parameters']['query']>;
 
-const SORTS = every<NonNullable<ThreadQuery['sort']>>()(['active', 'new', 'top-week', 'top-month', 'top-all']);
-const SEARCH_TYPES = every<NonNullable<SearchQuery['type']>>()([
-	'all',
-	'docs',
-	'articles',
-	'threads',
-	'rfcs',
-	'comments',
-	'members',
-]);
-const LANGS = every<NonNullable<SearchQuery['lang']>>()(['en', 'zh-CN']);
 const RFC_STATUSES = every<NonNullable<RfcQuery['status']>>()([
 	'draft',
 	'discussion',
@@ -125,16 +113,8 @@ export const readCommands: Command[] = [
 		usage: '<id> [--page n]',
 		summary: 'A thread and its comments',
 		run: async ({ api, args, opts, s, print }) => {
-			const n = id(args[0]);
-			const [t, c] = await Promise.all([
-				call(api.GET('/threads/{id}', { params: { path: { id: n } } })),
-				call(
-					api.GET('/{kind}/{id}/comments', {
-						params: { path: { kind: 'threads', id: n }, query: { page: page(opts.page) } },
-					}),
-				),
-			]);
-			print({ ...t, comments: c }, ({ thread }) => [threadLine(s, thread), '', thread.body, ...comments(s, c)]);
+			const r = await thread(api, id(args[0]), page(opts.page));
+			print(r, ({ thread: t, comments: c }) => [threadLine(s, t), '', t.body, ...comments(s, c)]);
 		},
 	},
 	{
@@ -160,21 +140,13 @@ export const readCommands: Command[] = [
 		usage: '<id> [--page n]',
 		summary: 'An article and its comments',
 		run: async ({ api, args, opts, s, print }) => {
-			const n = id(args[0]);
-			const a = await call(api.GET('/articles/{id}', { params: { path: { id: n } } }));
-			const c = a.article.published
-				? await call(
-						api.GET('/{kind}/{id}/comments', {
-							params: { path: { kind: 'articles', id: n }, query: { page: page(opts.page) } },
-						}),
-					)
-				: null;
-			print({ ...a, comments: c }, ({ article, boards }) => [
-				articleLine(s, article),
+			const r = await article(api, id(args[0]), page(opts.page));
+			print(r, ({ article: a, boards, comments: c }) => [
+				articleLine(s, a),
 				...(boards.length ? [s.dim(`in ${boards.map((b) => b.slug).join(', ')}`)] : []),
-				...(article.summary ? ['', s.dim(article.summary)] : []),
+				...(a.summary ? ['', s.dim(a.summary)] : []),
 				'',
-				article.body,
+				a.body,
 				...(c ? comments(s, c) : []),
 			]);
 		},
@@ -196,19 +168,11 @@ export const readCommands: Command[] = [
 		usage: '<id> [--page n]',
 		summary: 'An RFC, its history and comments',
 		run: async ({ api, args, opts, s, print }) => {
-			const n = id(args[0]);
-			const [r, c] = await Promise.all([
-				call(api.GET('/rfcs/{id}', { params: { path: { id: n } } })),
-				call(
-					api.GET('/{kind}/{id}/comments', {
-						params: { path: { kind: 'rfcs', id: n }, query: { page: page(opts.page) } },
-					}),
-				),
-			]);
-			print({ ...r, comments: c }, ({ rfc, events }) => [
-				`${s.accent(`RFC #${rfc.id}`)} ${s.warn(rfc.status)} ${s.bold(rfc.title)} ${s.dim(`${rfc.author ?? '?'} · ${date(rfc.created_at)} · v${rfc.version}`)}`,
+			const r = await rfc(api, id(args[0]), page(opts.page));
+			print(r, ({ rfc: x, events, comments: c }) => [
+				`${s.accent(`RFC #${x.id}`)} ${s.warn(x.status)} ${s.bold(x.title)} ${s.dim(`${x.author ?? '?'} · ${date(x.created_at)} · v${x.version}`)}`,
 				'',
-				rfc.body,
+				x.body,
 				...(events.length
 					? [
 							'',

@@ -27,6 +27,7 @@ in `contract/openapi.json` and generates the typed client types in `src/api/sche
   commands in process.
 - `src/commands/`: one file per area; each command declares its name, usage line and summary, from which the help is
   built.
+- `src/forum.ts`: the forum's vocabularies (sorts, search types, comment targets) and the reads and writes the CLI and the MCP server share.
 - `src/render.ts`: the human form of threads, articles, RFCs, comments and notifications.
 - `src/input.ts`: Markdown bodies from `--body`, `--file` or standard input.
 - `src/client.ts`, `src/config.ts`, `src/errors.ts`, `src/format.ts`, `src/io.ts`, `src/args.ts`: shared parts.

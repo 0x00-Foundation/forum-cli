@@ -1,40 +1,20 @@
-import { readFile } from 'node:fs/promises';
-import { basename, extname } from 'node:path';
 import type { operations } from '../api/schema';
 import { every, id, oneOf, required } from '../args';
 import { call } from '../client';
 import type { Command, Context } from '../cli';
 import { usage } from '../errors';
-import { absolute } from '../format';
+import { comment, postThread, TARGET_NAMES, THREAD_KINDS, upload, writeArticle, type Json } from '../forum';
 import { body, list, needBody } from '../input';
-import { forumUrl } from '../render';
 
-type Json<O> = O extends { requestBody?: { content: { 'application/json': infer B } } } ? B : never;
 type ModAction = Json<operations['postThreadsByIdModerate']>['action'];
-type CommentKind = operations['postByKindByIdComments']['parameters']['path']['kind'];
 
-const KINDS = every<NonNullable<Json<operations['postThreads']>['kind']>>()(['discussion', 'question', 'showcase']);
 const ACTIONS = every<ModAction>()(['pin', 'unpin', 'lock', 'unlock', 'delete']);
-const TARGETS = { thread: 'threads', article: 'articles', rfc: 'rfcs' } as const satisfies Record<string, CommentKind>;
-const IMAGES: Record<string, string> = {
-	'.png': 'image/png',
-	'.jpg': 'image/jpeg',
-	'.jpeg': 'image/jpeg',
-	'.webp': 'image/webp',
-	'.gif': 'image/gif',
-	'.avif': 'image/avif',
-};
 
-function created(ctx: Context, r: { id: number }, verb: string, path: string, hint?: string) {
-	const url = forumUrl(ctx.site, path);
-	ctx.print({ ...r, url }, () => [`${verb}: ${url}`, ...(hint ? [ctx.s.dim(hint)] : [])]);
+function created(ctx: Context, r: { url: string }, verb: string, hint?: string) {
+	ctx.print(r, () => [`${verb}: ${r.url}`, ...(hint ? [ctx.s.dim(hint)] : [])]);
 }
 
 const done = (ctx: Context, r: unknown, message: string) => ctx.print(r, () => [message]);
-
-const TARGET_NAMES = Object.keys(TARGETS) as (keyof typeof TARGETS)[];
-const target = (name: string | undefined) =>
-	TARGETS[oneOf(TARGET_NAMES, required(name, 'thread, article or rfc'), 'target')!];
 
 export const writeCommands: Command[] = [
 	{
@@ -49,11 +29,11 @@ export const writeCommands: Command[] = [
 				space: opts.space,
 				title: required(opts.title, '--title'),
 				body: await needBody(ctx),
-				kind: oneOf(KINDS, opts.kind, '--kind'),
+				kind: oneOf(THREAD_KINDS, opts.kind, '--kind'),
 				topics: list(opts.topics),
 			};
-			const r = await call(api.POST('/threads', { body: input }));
-			created(ctx, r, `Posted #${r.id}`, `/t/${r.id}`);
+			const r = await postThread(api, ctx.site, input);
+			created(ctx, r, `Posted #${r.id}`);
 		},
 	},
 	{
@@ -68,7 +48,7 @@ export const writeCommands: Command[] = [
 			const input = {
 				title: opts.title ?? thread.title,
 				body: (await body(ctx)) ?? thread.body,
-				kind: oneOf(KINDS, opts.kind, '--kind') ?? thread.kind,
+				kind: oneOf(THREAD_KINDS, opts.kind, '--kind') ?? thread.kind,
 				topics: list(opts.topics) ?? thread.topics.map((t) => t.slug),
 			};
 			const r = await call(api.PATCH('/threads/{id}', { params: { path: { id: n } }, body: input }));
@@ -119,17 +99,17 @@ export const writeCommands: Command[] = [
 			const { api, opts } = ctx;
 			const input = {
 				title: required(opts.title, '--title'),
-				summary: opts.summary ?? '',
+				summary: opts.summary,
 				cover: opts.cover,
 				body: await needBody(ctx),
 				topics: list(opts.topics),
 				project: opts.project,
 				series: opts.series,
-				published: !opts.draft,
+				draft: opts.draft,
 			};
-			const r = await call(api.POST('/articles', { body: input }));
-			const hint = opts.draft ? undefined : `Put it in a board with: 0x00-forum publish ${r.id} <board>`;
-			created(ctx, r, `${opts.draft ? 'Saved draft' : 'Published'} #${r.id}`, `/a/${r.id}`, hint);
+			const r = await writeArticle(api, ctx.site, input);
+			const hint = r.published ? `Put it in a board with: 0x00-forum publish ${r.id} <board>` : undefined;
+			created(ctx, r, `${r.published ? 'Published' : 'Saved draft'} #${r.id}`, hint);
 		},
 	},
 	{
@@ -194,13 +174,11 @@ export const writeCommands: Command[] = [
 		usage: '<thread|article|rfc> <id> [--reply <comment-id>]',
 		summary: 'Comment, or reply to a comment',
 		run: async (ctx) => {
-			const path = { kind: target(ctx.args[0]), id: id(ctx.args[1]) };
-			const input = {
-				body: await needBody(ctx),
-				parent: ctx.opts.reply ? id(ctx.opts.reply, 'comment id') : undefined,
-			};
-			const r = await call(ctx.api.POST('/{kind}/{id}/comments', { params: { path }, body: input }));
-			created(ctx, r, `Commented c${r.id}`, `/c/${r.id}`);
+			const on = oneOf(TARGET_NAMES, required(ctx.args[0], 'thread, article or rfc'), 'target')!;
+			const n = id(ctx.args[1]);
+			const parent = ctx.opts.reply ? id(ctx.opts.reply, 'comment id') : undefined;
+			const r = await comment(ctx.api, ctx.site, on, n, await needBody(ctx), parent);
+			created(ctx, r, `Commented c${r.id}`);
 		},
 	},
 	{
@@ -230,18 +208,7 @@ export const writeCommands: Command[] = [
 		usage: '<image>',
 		summary: 'Upload an image and print its URL',
 		run: async ({ api, args, site, s, print }) => {
-			const file = required(args[0], 'image path');
-			const type = IMAGES[extname(file).toLowerCase()];
-			if (!type) throw usage(`${basename(file)}: not a PNG, JPEG, WebP, GIF or AVIF file`);
-			const bytes = new Uint8Array(await readFile(file));
-			const { url } = await call(
-				api.POST('/uploads', {
-					body: bytes as unknown as string,
-					bodySerializer: (b) => b,
-					headers: { 'content-type': type },
-				}),
-			);
-			const r = { url: absolute(site, url), markdown: `![](${url})` };
+			const r = await upload(api, site, required(args[0], 'image path'));
 			print(r, () => [r.url, s.dim(`Markdown: ${r.markdown}`)]);
 		},
 	},
