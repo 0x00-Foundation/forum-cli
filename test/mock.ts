@@ -1,0 +1,79 @@
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import contract from '../contract/openapi.json' with { type: 'json' };
+import { run } from '../src/cli';
+import type { Io } from '../src/io';
+
+type Operation = { parameters?: { in: string; name: string }[] };
+const paths = contract.paths as unknown as Record<string, Record<string, Operation>>;
+
+export interface Seen {
+	method: string;
+	path: string;
+	query: URLSearchParams;
+	headers: Headers;
+	body: unknown;
+}
+
+export type Reply = { status: number; body: unknown };
+export type Handler = (req: Seen & { params: Record<string, string> }) => Reply | unknown;
+
+const pattern = (template: string) => new RegExp(`^${template.replace(/\{(\w+)\}/g, '(?<$1>[^/]+)')}$`);
+
+function operation(method: string, path: string) {
+	for (const [template, ops] of Object.entries(paths)) {
+		const match = pattern(template).exec(path);
+		const op = ops[method.toLowerCase()];
+		if (match && op) return { template, op, params: { ...match.groups } };
+	}
+	return null;
+}
+
+export function mockSite(handlers: Record<string, Handler>) {
+	const seen: Seen[] = [];
+	const fetch = async (request: Request) => {
+		const url = new URL(request.url);
+		const path = url.pathname.replace(/^\/api/, '');
+		const text = request.method === 'GET' ? '' : await request.text();
+		const req: Seen = {
+			method: request.method,
+			path,
+			query: url.searchParams,
+			headers: request.headers,
+			body: text ? JSON.parse(text) : undefined,
+		};
+		seen.push(req);
+		const found = operation(request.method, path);
+		if (!found) throw new Error(`not in the contract: ${request.method} ${path}`);
+		const declared = new Set((found.op.parameters ?? []).filter((p) => p.in === 'query').map((p) => p.name));
+		for (const name of url.searchParams.keys())
+			if (!declared.has(name)) throw new Error(`undeclared query parameter ${name} on ${found.template}`);
+		const handler = handlers[`${request.method} ${found.template}`];
+		if (!handler) throw new Error(`no handler for ${request.method} ${found.template}`);
+		const out = handler({ ...req, params: found.params });
+		const reply =
+			out && typeof out === 'object' && 'status' in out && 'body' in out ? (out as Reply) : { status: 200, body: out };
+		return new Response(JSON.stringify(reply.body), {
+			status: reply.status,
+			headers: { 'content-type': 'application/json' },
+		});
+	};
+	return { fetch, seen };
+}
+
+export async function cli(argv: string[], site: { fetch: Io['fetch'] }, env: Record<string, string> = {}) {
+	let stdout = '';
+	let stderr = '';
+	const io: Io = {
+		env: { XDG_CONFIG_HOME: mkdtempSync(join(tmpdir(), 'forum-cli-')), FORUM_CLI_SITE: 'https://forum.test', ...env },
+		fetch: site.fetch,
+		stdout: (t) => void (stdout += t),
+		stderr: (t) => void (stderr += t),
+		stdin: async () => '',
+		interactive: false,
+		color: false,
+	};
+	const status = await run(argv, io);
+	return { status, stdout, stderr, json: () => JSON.parse(stdout) as unknown };
+}
