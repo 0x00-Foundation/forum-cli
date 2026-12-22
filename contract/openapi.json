@@ -1,0 +1,1737 @@
+{
+	"openapi": "3.1.0",
+	"info": {
+		"title": "0x00 Community forum API",
+		"description": "Development documentation",
+		"version": "0.1.0"
+	},
+	"servers": [
+		{
+			"url": "/api"
+		}
+	],
+	"components": {
+		"securitySchemes": {
+			"bearer": {
+				"type": "http",
+				"scheme": "bearer"
+			}
+		},
+		"schemas": {
+			"User": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"email": {
+						"type": "string"
+					},
+					"name": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"avatar_url": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"banned": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"created_at": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"totp_enabled": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"github_id": {
+						"anyOf": [
+							{
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"github_login": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"unread_notifications": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"notify_upvotes": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"notify_email": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					}
+				},
+				"required": [
+					"id",
+					"email",
+					"name",
+					"avatar_url",
+					"banned",
+					"created_at",
+					"totp_enabled",
+					"github_id",
+					"github_login",
+					"unread_notifications",
+					"notify_upvotes",
+					"notify_email"
+				],
+				"additionalProperties": false
+			},
+			"Session": {
+				"type": "object",
+				"properties": {
+					"user": {
+						"anyOf": [
+							{
+								"$ref": "#/components/schemas/User"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"turnstileSiteKey": {
+						"type": "string"
+					},
+					"githubEnabled": {
+						"type": "boolean"
+					}
+				},
+				"required": [
+					"user",
+					"turnstileSiteKey",
+					"githubEnabled"
+				],
+				"additionalProperties": false
+			},
+			"Error": {
+				"type": "object",
+				"properties": {
+					"error": {
+						"type": "string",
+						"enum": [
+							"email",
+							"captcha",
+							"tooSoon",
+							"tooMany",
+							"sendFailed",
+							"code",
+							"banned",
+							"github",
+							"githubState",
+							"githubEmail",
+							"githubTaken",
+							"passkey",
+							"secondFactor",
+							"secondFactorExpired",
+							"name",
+							"nameTaken",
+							"title",
+							"body",
+							"board",
+							"slug",
+							"slugTaken",
+							"spaceName",
+							"summary",
+							"url",
+							"noSuchUser",
+							"lastOwner",
+							"locked",
+							"rate",
+							"notFound",
+							"auth",
+							"forbidden",
+							"origin",
+							"network",
+							"draft",
+							"image",
+							"topics",
+							"articleBody",
+							"conflict",
+							"pending",
+							"policy",
+							"resource",
+							"builtin",
+							"path",
+							"depth",
+							"links"
+						]
+					}
+				},
+				"required": [
+					"error"
+				],
+				"additionalProperties": false
+			},
+			"TopicRef": {
+				"type": "object",
+				"properties": {
+					"slug": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"slug",
+					"name"
+				],
+				"additionalProperties": false
+			},
+			"OutlineEntry": {
+				"type": "object",
+				"properties": {
+					"depth": {
+						"anyOf": [
+							{
+								"type": "number",
+								"const": 2
+							},
+							{
+								"type": "number",
+								"const": 3
+							}
+						]
+					},
+					"id": {
+						"type": "string"
+					},
+					"text": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"depth",
+					"id",
+					"text"
+				],
+				"additionalProperties": false
+			},
+			"SeriesPart": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"title": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"id",
+					"title"
+				],
+				"additionalProperties": false
+			},
+			"Creator": {
+				"type": "object",
+				"properties": {
+					"bio": {
+						"type": "string"
+					},
+					"website": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"maintainer": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					}
+				},
+				"required": [
+					"bio",
+					"website",
+					"maintainer"
+				],
+				"additionalProperties": false
+			},
+			"CommentRights": {
+				"type": "object",
+				"properties": {
+					"comment": {
+						"type": "boolean"
+					},
+					"moderate": {
+						"type": "boolean"
+					},
+					"editAny": {
+						"type": "boolean"
+					},
+					"maxDepth": {
+						"anyOf": [
+							{
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							},
+							{
+								"type": "null"
+							}
+						]
+					}
+				},
+				"required": [
+					"comment",
+					"moderate",
+					"editAny",
+					"maxDepth"
+				],
+				"additionalProperties": false
+			},
+			"Signals": {
+				"type": "object",
+				"properties": {
+					"upvotes": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"thanks": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"upvoted": {
+						"type": "boolean"
+					},
+					"thanked": {
+						"type": "boolean"
+					},
+					"bookmarked": {
+						"type": "boolean"
+					}
+				},
+				"required": [
+					"upvotes",
+					"thanks",
+					"upvoted",
+					"thanked",
+					"bookmarked"
+				],
+				"additionalProperties": false
+			},
+			"Article": {
+				"type": "object",
+				"properties": {
+					"article": {
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							},
+							"user_id": {
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							},
+							"title": {
+								"type": "string"
+							},
+							"summary": {
+								"type": "string"
+							},
+							"cover": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"published": {
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							},
+							"created_at": {
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							},
+							"updated_at": {
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							},
+							"published_at": {
+								"anyOf": [
+									{
+										"type": "integer",
+										"minimum": -9007199254740991,
+										"maximum": 9007199254740991
+									},
+									{
+										"type": "null"
+									}
+								]
+							},
+							"featured_at": {
+								"anyOf": [
+									{
+										"type": "integer",
+										"minimum": -9007199254740991,
+										"maximum": 9007199254740991
+									},
+									{
+										"type": "null"
+									}
+								]
+							},
+							"comment_count": {
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							},
+							"locked": {
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							},
+							"author": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"author_avatar": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"project": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"series": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"series_id": {
+								"anyOf": [
+									{
+										"type": "integer",
+										"minimum": -9007199254740991,
+										"maximum": 9007199254740991
+									},
+									{
+										"type": "null"
+									}
+								]
+							},
+							"series_order": {
+								"anyOf": [
+									{
+										"type": "integer",
+										"minimum": -9007199254740991,
+										"maximum": 9007199254740991
+									},
+									{
+										"type": "null"
+									}
+								]
+							},
+							"topics": {
+								"type": "array",
+								"items": {
+									"$ref": "#/components/schemas/TopicRef"
+								}
+							},
+							"pinned": {
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							},
+							"body": {
+								"type": "string"
+							},
+							"html": {
+								"type": "string"
+							},
+							"toc": {
+								"type": "array",
+								"items": {
+									"$ref": "#/components/schemas/OutlineEntry"
+								}
+							}
+						},
+						"required": [
+							"id",
+							"user_id",
+							"title",
+							"summary",
+							"cover",
+							"published",
+							"created_at",
+							"updated_at",
+							"published_at",
+							"featured_at",
+							"comment_count",
+							"locked",
+							"author",
+							"author_avatar",
+							"project",
+							"series",
+							"series_id",
+							"series_order",
+							"topics",
+							"body",
+							"html",
+							"toc"
+						],
+						"additionalProperties": false
+					},
+					"parts": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/SeriesPart"
+						}
+					},
+					"author": {
+						"$ref": "#/components/schemas/Creator"
+					},
+					"boards": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"slug": {
+									"type": "string"
+								},
+								"name": {
+									"type": "string"
+								},
+								"pinned": {
+									"type": "integer",
+									"minimum": -9007199254740991,
+									"maximum": 9007199254740991
+								}
+							},
+							"required": [
+								"slug",
+								"name",
+								"pinned"
+							],
+							"additionalProperties": false
+						}
+					},
+					"publishable": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"slug": {
+									"type": "string"
+								},
+								"name": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"slug",
+								"name"
+							],
+							"additionalProperties": false
+						}
+					},
+					"canEdit": {
+						"type": "boolean"
+					},
+					"canFeature": {
+						"type": "boolean"
+					},
+					"rights": {
+						"$ref": "#/components/schemas/CommentRights"
+					},
+					"signals": {
+						"$ref": "#/components/schemas/Signals"
+					},
+					"watch": {
+						"anyOf": [
+							{
+								"type": "string",
+								"enum": [
+									"watching",
+									"tracking",
+									"muted"
+								]
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"seriesWatch": {
+						"anyOf": [
+							{
+								"type": "string",
+								"enum": [
+									"watching",
+									"tracking",
+									"muted"
+								]
+							},
+							{
+								"type": "null"
+							}
+						]
+					}
+				},
+				"required": [
+					"article",
+					"parts",
+					"author",
+					"boards",
+					"publishable",
+					"canEdit",
+					"canFeature",
+					"rights",
+					"signals",
+					"watch",
+					"seriesWatch"
+				],
+				"additionalProperties": false
+			},
+			"SearchHit": {
+				"type": "object",
+				"properties": {
+					"kind": {
+						"type": "string",
+						"enum": [
+							"thread",
+							"article",
+							"rfc",
+							"comment",
+							"blog",
+							"project",
+							"doc"
+						]
+					},
+					"title": {
+						"type": "string"
+					},
+					"snippet": {
+						"type": "string"
+					},
+					"href": {
+						"type": "string"
+					},
+					"localized": {
+						"type": "boolean"
+					},
+					"comments": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					}
+				},
+				"required": [
+					"kind",
+					"title",
+					"snippet",
+					"href",
+					"localized"
+				],
+				"additionalProperties": false
+			},
+			"SearchMember": {
+				"type": "object",
+				"properties": {
+					"name": {
+						"type": "string"
+					},
+					"avatar_url": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"bio": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"name",
+					"avatar_url",
+					"bio"
+				],
+				"additionalProperties": false
+			},
+			"Search": {
+				"type": "object",
+				"properties": {
+					"hits": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/SearchHit"
+						}
+					},
+					"members": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/SearchMember"
+						}
+					},
+					"more": {
+						"type": "boolean"
+					}
+				},
+				"required": [
+					"hits",
+					"members",
+					"more"
+				],
+				"additionalProperties": false
+			},
+			"Board": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"slug": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"cover": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"position": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"kind": {
+						"type": "number",
+						"enum": [
+							0,
+							2
+						]
+					},
+					"owner_policies": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					},
+					"thread_count": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"article_count": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"space_count": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					}
+				},
+				"required": [
+					"id",
+					"slug",
+					"name",
+					"description",
+					"cover",
+					"position",
+					"kind",
+					"owner_policies",
+					"thread_count",
+					"article_count",
+					"space_count"
+				],
+				"additionalProperties": false
+			},
+			"Unread": {
+				"type": "object",
+				"properties": {
+					"count": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"first": {
+						"anyOf": [
+							{
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							},
+							{
+								"type": "null"
+							}
+						]
+					}
+				},
+				"required": [
+					"count",
+					"first"
+				],
+				"additionalProperties": false
+			},
+			"ThreadRow": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"board_slug": {
+						"type": "string"
+					},
+					"board_name": {
+						"type": "string"
+					},
+					"space_slug": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"space_name": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"user_id": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"title": {
+						"type": "string"
+					},
+					"cover": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"created_at": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"last_post_at": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"comment_count": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"pinned": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"locked": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"kind": {
+						"type": "string",
+						"enum": [
+							"discussion",
+							"question",
+							"showcase"
+						]
+					},
+					"accepted_comment_id": {
+						"anyOf": [
+							{
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"author": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"author_avatar": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"last_author": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"topics": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/TopicRef"
+						}
+					},
+					"excerpt": {
+						"type": "string"
+					},
+					"participants": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"name": {
+									"type": [
+										"string",
+										"null"
+									]
+								},
+								"avatar_url": {
+									"type": [
+										"string",
+										"null"
+									]
+								}
+							},
+							"required": [
+								"name",
+								"avatar_url"
+							],
+							"additionalProperties": false
+						}
+					},
+					"unread": {
+						"$ref": "#/components/schemas/Unread"
+					}
+				},
+				"required": [
+					"id",
+					"board_slug",
+					"board_name",
+					"space_slug",
+					"space_name",
+					"user_id",
+					"title",
+					"cover",
+					"created_at",
+					"last_post_at",
+					"comment_count",
+					"pinned",
+					"locked",
+					"kind",
+					"accepted_comment_id",
+					"author",
+					"author_avatar",
+					"last_author",
+					"topics",
+					"excerpt",
+					"participants"
+				],
+				"additionalProperties": false
+			},
+			"Threads": {
+				"type": "object",
+				"properties": {
+					"rows": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/ThreadRow"
+						}
+					},
+					"more": {
+						"type": "boolean"
+					}
+				},
+				"required": [
+					"rows",
+					"more"
+				],
+				"additionalProperties": false
+			},
+			"RenderedComment": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"target_kind": {
+						"type": "number",
+						"enum": [
+							0,
+							1,
+							2,
+							3
+						]
+					},
+					"target_id": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"parent_id": {
+						"anyOf": [
+							{
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"root_id": {
+						"anyOf": [
+							{
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"depth": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"user_id": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"created_at": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"edited_at": {
+						"anyOf": [
+							{
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"deleted": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"reply_count": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"author": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"author_avatar": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"author_role": {
+						"type": "number",
+						"enum": [
+							0,
+							1,
+							2
+						]
+					},
+					"reply_to_name": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"html": {
+						"type": "string"
+					},
+					"maintainer": {
+						"type": "boolean"
+					},
+					"signals": {
+						"$ref": "#/components/schemas/Signals"
+					}
+				},
+				"required": [
+					"id",
+					"target_kind",
+					"target_id",
+					"parent_id",
+					"root_id",
+					"depth",
+					"user_id",
+					"created_at",
+					"edited_at",
+					"deleted",
+					"reply_count",
+					"author",
+					"author_avatar",
+					"author_role",
+					"reply_to_name",
+					"html"
+				],
+				"additionalProperties": false
+			},
+			"Thread": {
+				"type": "object",
+				"properties": {
+					"thread": {
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							},
+							"board_slug": {
+								"type": "string"
+							},
+							"board_name": {
+								"type": "string"
+							},
+							"space_slug": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"space_name": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"user_id": {
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							},
+							"title": {
+								"type": "string"
+							},
+							"cover": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"created_at": {
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							},
+							"last_post_at": {
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							},
+							"comment_count": {
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							},
+							"pinned": {
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							},
+							"locked": {
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							},
+							"kind": {
+								"type": "string",
+								"enum": [
+									"discussion",
+									"question",
+									"showcase"
+								]
+							},
+							"accepted_comment_id": {
+								"anyOf": [
+									{
+										"type": "integer",
+										"minimum": -9007199254740991,
+										"maximum": 9007199254740991
+									},
+									{
+										"type": "null"
+									}
+								]
+							},
+							"author": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"author_avatar": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"last_author": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"topics": {
+								"type": "array",
+								"items": {
+									"$ref": "#/components/schemas/TopicRef"
+								}
+							},
+							"excerpt": {
+								"type": "string"
+							},
+							"participants": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"name": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"avatar_url": {
+											"type": [
+												"string",
+												"null"
+											]
+										}
+									},
+									"required": [
+										"name",
+										"avatar_url"
+									],
+									"additionalProperties": false
+								}
+							},
+							"unread": {
+								"$ref": "#/components/schemas/Unread"
+							},
+							"board_id": {
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							},
+							"space_id": {
+								"anyOf": [
+									{
+										"type": "integer",
+										"minimum": -9007199254740991,
+										"maximum": 9007199254740991
+									},
+									{
+										"type": "null"
+									}
+								]
+							},
+							"body": {
+								"type": "string"
+							},
+							"html": {
+								"type": "string"
+							},
+							"edited_at": {
+								"anyOf": [
+									{
+										"type": "integer",
+										"minimum": -9007199254740991,
+										"maximum": 9007199254740991
+									},
+									{
+										"type": "null"
+									}
+								]
+							}
+						},
+						"required": [
+							"id",
+							"board_slug",
+							"board_name",
+							"space_slug",
+							"space_name",
+							"user_id",
+							"title",
+							"cover",
+							"created_at",
+							"last_post_at",
+							"comment_count",
+							"pinned",
+							"locked",
+							"kind",
+							"accepted_comment_id",
+							"author",
+							"author_avatar",
+							"last_author",
+							"topics",
+							"excerpt",
+							"participants",
+							"board_id",
+							"space_id",
+							"body",
+							"html",
+							"edited_at"
+						],
+						"additionalProperties": false
+					},
+					"rights": {
+						"$ref": "#/components/schemas/CommentRights"
+					},
+					"accepted": {
+						"anyOf": [
+							{
+								"$ref": "#/components/schemas/RenderedComment"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"authorMaintainer": {
+						"type": "boolean"
+					},
+					"canAccept": {
+						"type": "boolean"
+					},
+					"signals": {
+						"$ref": "#/components/schemas/Signals"
+					},
+					"watch": {
+						"anyOf": [
+							{
+								"type": "string",
+								"enum": [
+									"watching",
+									"tracking",
+									"muted"
+								]
+							},
+							{
+								"type": "null"
+							}
+						]
+					}
+				},
+				"required": [
+					"thread",
+					"rights",
+					"accepted",
+					"authorMaintainer",
+					"canAccept",
+					"signals",
+					"watch"
+				],
+				"additionalProperties": false
+			}
+		}
+	},
+	"security": [
+		{},
+		{
+			"bearer": []
+		}
+	],
+	"paths": {
+		"/session": {
+			"get": {
+				"operationId": "getSession",
+				"summary": "The signed-in member, if any",
+				"tags": [
+					"account"
+				],
+				"parameters": [],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Session"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/articles/{id}": {
+			"get": {
+				"operationId": "getArticlesById",
+				"summary": "An article with its series and boards",
+				"tags": [
+					"articles"
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "integer"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Article"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/search": {
+			"get": {
+				"operationId": "getSearch",
+				"summary": "Search the site",
+				"tags": [
+					"search"
+				],
+				"parameters": [
+					{
+						"in": "query",
+						"name": "q",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "query",
+						"name": "type",
+						"required": false,
+						"schema": {
+							"type": "string",
+							"enum": [
+								"all",
+								"docs",
+								"articles",
+								"threads",
+								"rfcs",
+								"comments",
+								"members"
+							]
+						}
+					},
+					{
+						"in": "query",
+						"name": "lang",
+						"required": false,
+						"schema": {
+							"type": "string",
+							"enum": [
+								"en",
+								"zh-CN"
+							]
+						}
+					},
+					{
+						"in": "query",
+						"name": "page",
+						"required": false,
+						"schema": {
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 9007199254740991
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Search"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/boards": {
+			"get": {
+				"operationId": "getBoards",
+				"summary": "Every board",
+				"tags": [
+					"boards"
+				],
+				"parameters": [],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "array",
+									"items": {
+										"$ref": "#/components/schemas/Board"
+									}
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/threads": {
+			"get": {
+				"operationId": "getThreads",
+				"summary": "One page of threads",
+				"tags": [
+					"threads"
+				],
+				"parameters": [
+					{
+						"in": "query",
+						"name": "board",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "query",
+						"name": "space",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "query",
+						"name": "topic",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "query",
+						"name": "sort",
+						"required": false,
+						"schema": {
+							"type": "string",
+							"enum": [
+								"active",
+								"new",
+								"top-week",
+								"top-month",
+								"top-all"
+							]
+						}
+					},
+					{
+						"in": "query",
+						"name": "view",
+						"required": false,
+						"schema": {
+							"type": "string",
+							"const": "unsolved"
+						}
+					},
+					{
+						"in": "query",
+						"name": "page",
+						"required": false,
+						"schema": {
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 9007199254740991
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Threads"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/threads/{id}": {
+			"get": {
+				"operationId": "getThreadsById",
+				"summary": "A thread with what the viewer may do there",
+				"tags": [
+					"threads"
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "integer"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Thread"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
