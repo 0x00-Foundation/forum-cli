@@ -20,6 +20,7 @@
 		"0x00-forum": "dist/forum.js"
 	},
 	"files": [
+		"SKILL.md",
 		"dist",
 		"README.md",
 		"CHANGELOG.md"

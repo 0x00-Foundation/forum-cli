@@ -70,7 +70,7 @@ export interface Command {
 	run: (ctx: Context) => Promise<void>;
 }
 
-const COMMANDS: Command[] = [
+export const COMMANDS: Command[] = [
 	...accountCommands,
 	...readCommands,
 	...writeCommands,

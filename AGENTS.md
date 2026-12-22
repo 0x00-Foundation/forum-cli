@@ -43,6 +43,8 @@ in `contract/openapi.json` and generates the typed client types in `src/api/sche
 - Format with `bun run format` (Prettier: tabs, single quotes, 120 columns).
 - CI runs only when started by hand (Actions, CI, Run workflow).
 - Keep every file in English and publishable: this repository is public.
+- `SKILL.md` and `README.md` describe the shipped commands and MCP tools; `test/docs.test.ts` fails when they name a
+  command or tool that does not exist, so update them with the code.
 - Every command supports `--json`; failures print `{ "code", "message", "status" }` on standard output with `--json`
   and exit with the status of their class.
 

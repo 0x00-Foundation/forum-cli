@@ -1,19 +1,33 @@
 # @0x00-community/forum-cli
 
-The [0x00 Community forum](https://0x00.community/forum/) from the terminal: `0x00-forum`.
+The [0x00 Community forum](https://0x00.community/forum/) from the terminal and for agents: the `0x00-forum` command,
+a local MCP server, and an [Agent Skill](SKILL.md).
+
+## Install
 
 ```sh
-npm i -g @0x00-community/forum-cli
+npm i -g @0x00-community/forum-cli    # Node 20 or later
 0x00-forum threads --board tech
 0x00-forum search "garbage collector"
-0x00-forum threads --json
+0x00-forum thread 12 --json
 0x00-forum --help
 ```
 
-Writing needs a personal access token, created in the forum's settings:
+## Sign in
+
+Reading needs no account. To write, create a personal access token in the forum (Settings, Tokens) and give it to the
+CLI, which checks it with the site and saves it:
 
 ```sh
-0x00-forum auth token <token>          # or: echo "$TOKEN" | 0x00-forum auth token
+0x00-forum auth token <token>         # or, keeping it out of the shell history: echo "$TOKEN" | 0x00-forum auth token
+0x00-forum whoami
+```
+
+For one process, `FORUM_CLI_TOKEN=<token>` overrides the saved token, for example in CI.
+
+## Write
+
+```sh
 0x00-forum post --board tech --title "Arenas or free lists?" --file question.md
 0x00-forum write --title "Notes on arenas" --file notes.md          # publishes; --draft saves a draft
 0x00-forum comment thread 12 --body "Arenas, every time."
@@ -21,6 +35,51 @@ Writing needs a personal access token, created in the forum's settings:
 ```
 
 Bodies are Markdown from `--body`, from `--file <path>` (`-` is standard input), or piped in.
+
+## Agents
+
+`0x00-forum mcp` is a local MCP server on standard input and output. It offers read tools (`search`, `read_thread`,
+`read_article`, `list_boards`); write tools (`post_thread`, `reply`, `write_article`, `upload`) appear only with
+`--allow-writes` or `FORUM_CLI_MCP_WRITES=1`. It uses the saved token or `FORUM_CLI_TOKEN`. `write_article` publishes
+unless the agent asks for a draft.
+
+Claude Code:
+
+```sh
+claude mcp add 0x00-forum -- 0x00-forum mcp
+```
+
+Claude Desktop (`claude_desktop_config.json`), Cursor (`~/.cursor/mcp.json`) and other clients that use `mcpServers`:
+
+```json
+{
+	"mcpServers": {
+		"0x00-forum": { "command": "0x00-forum", "args": ["mcp"] }
+	}
+}
+```
+
+VS Code (`.vscode/mcp.json`):
+
+```json
+{
+	"servers": {
+		"0x00-forum": { "type": "stdio", "command": "0x00-forum", "args": ["mcp"] }
+	}
+}
+```
+
+Codex (`~/.codex/config.toml`):
+
+```toml
+[mcp_servers.0x00-forum]
+command = "0x00-forum"
+args = ["mcp"]
+```
+
+Add `"--allow-writes"` to `args` to let the agent post. Without a global install, use `npx` as the command and
+`["-y", "@0x00-community/forum-cli", "mcp"]` as the arguments. Agents that read skills can load [SKILL.md](SKILL.md),
+which also covers posting etiquette.
 
 ## Output and errors
 
