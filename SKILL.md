@@ -18,13 +18,17 @@ Without installing: `npx -y @0x00-community/forum-cli <command>`.
 
 ## Sign in
 
-Reading needs no account. Writing needs a personal access token that the user creates in the forum's settings
-(Settings, Access tokens). Ask for the narrowest scopes the task needs.
+Reading needs no account. Writing needs an access token with the right scopes (`read`, `post`, `comment`,
+`upload`, `notifications`); ask for the narrowest the task needs. Either the user signs in through the browser, or
+gives you a token they created in the forum (Settings, Access tokens):
 
 ```sh
-echo "$TOKEN" | 0x00-forum auth token     # checks the token, then saves it
+0x00-forum login --scope read,comment       # the user approves the printed code in the browser
+echo "$TOKEN" | 0x00-forum auth token       # checks the token, then saves it
 0x00-forum whoami --json
 ```
+
+A token without a scope a command needs fails with `MISSING_SCOPE`. `0x00-forum logout` revokes the saved token.
 
 `FORUM_CLI_TOKEN` overrides the saved token for one process. Never print, log or commit a token.
 

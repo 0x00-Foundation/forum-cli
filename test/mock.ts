@@ -74,6 +74,8 @@ export interface Terminal {
 export async function cli(argv: string[], site: { fetch: Io['fetch'] }, { env = {}, stdin = '' }: Terminal = {}) {
 	let stdout = '';
 	let stderr = '';
+	const opened: string[] = [];
+	const slept: number[] = [];
 	const io: Io = {
 		env: { ...home(), FORUM_CLI_SITE: 'https://forum.test', ...env },
 		fetch: site.fetch,
@@ -82,7 +84,9 @@ export async function cli(argv: string[], site: { fetch: Io['fetch'] }, { env = 
 		stdin: async () => stdin,
 		interactive: false,
 		color: false,
+		sleep: async (ms) => void slept.push(ms),
+		open: (url) => void opened.push(url),
 	};
 	const status = await run(argv, io);
-	return { status, stdout, stderr, env: io.env, json: <T = unknown>() => JSON.parse(stdout) as T };
+	return { status, stdout, stderr, env: io.env, opened, slept, json: <T = unknown>() => JSON.parse(stdout) as T };
 }

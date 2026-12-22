@@ -47,6 +47,8 @@ const OPTIONS = {
 	reply: { type: 'string' },
 	data: { type: 'string', short: 'd' },
 	'allow-writes': { type: 'boolean' },
+	scope: { type: 'string' },
+	'no-browser': { type: 'boolean' },
 } satisfies ParseArgsConfig['options'];
 
 export type Options = ReturnType<typeof parseArgs<{ options: typeof OPTIONS; allowPositionals: true }>>['values'];

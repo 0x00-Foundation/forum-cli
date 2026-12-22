@@ -38,6 +38,13 @@ export const THREAD_KINDS = every<NonNullable<Json<operations['postThreads']>['k
 	'question',
 	'showcase',
 ]);
+export const TOKEN_SCOPES = every<NonNullable<Json<operations['postCliLogin']>['scopes']>[number]>()([
+	'read',
+	'post',
+	'comment',
+	'upload',
+	'notifications',
+]);
 export const TARGETS = { thread: 'threads', article: 'articles', rfc: 'rfcs' } as const satisfies Record<
 	string,
 	CommentKind

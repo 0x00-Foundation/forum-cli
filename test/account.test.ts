@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { configPath, save } from '../src/config';
 import { EXIT_STATUS } from '../src/errors';
+import { TOKEN_SCOPES } from '../src/forum';
 import * as f from './fixtures';
 import { cli, home, mockSite } from './mock';
 
@@ -99,5 +100,93 @@ describe('account', () => {
 	test('drafts lists unpublished work', async () => {
 		const r = await cli(['drafts'], mockSite({ 'GET /drafts': () => f.drafts }));
 		expect(r.stdout).toContain('[draft] Notes on arenas');
+	});
+});
+
+describe('login', () => {
+	const started = {
+		device_code: 'dev-123',
+		user_code: 'BCDF-GHJK',
+		verify_url: 'https://forum.test/forum/cli',
+		expires_in: 9,
+		interval: 3,
+	};
+	const approvingAfter = (polls: number, scopes?: unknown) => {
+		let n = 0;
+		return mockSite({
+			'POST /cli/login': ({ body }) => {
+				expect(body).toEqual(scopes === undefined ? {} : { scopes });
+				return started;
+			},
+			'POST /cli/token': ({ body }) => {
+				expect(body).toEqual({ device_code: 'dev-123' });
+				return ++n < polls ? { status: 400, body: { error: 'pending' } } : { ...f.session(), token: '0x00_dev' };
+			},
+		});
+	};
+
+	test('shows the code, opens the browser, polls until approved and saves the token', async () => {
+		const site = approvingAfter(2);
+		const r = await cli(['login', '--json'], site);
+		expect(r.status).toBe(0);
+		expect(r.stderr).toContain('BCDF-GHJK');
+		expect(r.opened).toEqual(['https://forum.test/forum/cli']);
+		expect(r.slept).toEqual([3000, 3000]);
+		expect(r.json()).toEqual({ site: 'https://forum.test', name: 'ada', scopes: [...TOKEN_SCOPES] });
+		expect(JSON.parse(readFileSync(configPath(r.env), 'utf8'))).toEqual({
+			site: 'https://forum.test',
+			token: '0x00_dev',
+		});
+		expect(site.seen.every((x) => !x.headers.has('authorization'))).toBe(true);
+	});
+
+	test('asks for fewer scopes and can leave the browser closed', async () => {
+		const r = await cli(['login', '--scope', 'read,comment', '--no-browser'], approvingAfter(1, ['read', 'comment']));
+		expect(r.opened).toEqual([]);
+		expect(r.stdout).toContain('with read, comment');
+	});
+
+	test('refuses unknown scopes before asking the site', async () => {
+		const site = mockSite({});
+		const r = await cli(['login', '--scope', 'admin', '--json'], site);
+		expect(r.status).toBe(EXIT_STATUS.usage);
+		expect(site.seen).toEqual([]);
+	});
+
+	test('gives up when the code expires', async () => {
+		const r = await cli(['login', '--no-browser', '--json'], approvingAfter(99));
+		expect(r.status).toBe(EXIT_STATUS.auth);
+		expect(r.json()).toMatchObject({ code: 'LOGIN_EXPIRED' });
+		expect(r.slept).toHaveLength(3);
+		expect(existsSync(configPath(r.env))).toBe(false);
+	});
+
+	test('stops at once when the code is refused', async () => {
+		const site = mockSite({
+			'POST /cli/login': () => started,
+			'POST /cli/token': () => ({ status: 400, body: { error: 'code' } }),
+		});
+		const r = await cli(['login', '--no-browser', '--json'], site);
+		expect(r.json()).toMatchObject({ code: 'INVALID_CODE' });
+		expect(r.slept).toHaveLength(1);
+	});
+});
+
+describe('logout', () => {
+	test('revokes the saved token on the site and forgets it', async () => {
+		const site = mockSite({ 'POST /auth/logout': () => f.session(null) });
+		const env = home();
+		save(env, { site: 'https://forum.test', token: 'saved' });
+		const r = await cli(['logout', '--json'], site, { env });
+		expect(site.seen[0]!.headers.get('authorization')).toBe('Bearer saved');
+		expect(r.json()).toEqual({ revoked: true });
+		expect(existsSync(configPath(env))).toBe(false);
+	});
+
+	test('without a token it only says so', async () => {
+		const site = mockSite({});
+		const r = await cli(['logout'], site);
+		expect(r.stdout).toContain('Not signed in.');
+		expect(site.seen).toEqual([]);
 	});
 });

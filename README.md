@@ -15,15 +15,26 @@ npm i -g @0x00-community/forum-cli    # Node 20 or later
 
 ## Sign in
 
-Reading needs no account. To write, create a personal access token in the forum (Settings, Access tokens) and give
-it to the CLI, which checks it with the site and saves it:
+Reading needs no account. To write, sign in in one of two ways; both leave an access token that the CLI saves for the
+site.
+
+In the browser: `login` shows a code, opens the forum, and waits until you approve it there. It asks for every scope
+(`read`, `post`, `comment`, `upload`, `notifications`) unless `--scope` names fewer.
 
 ```sh
-0x00-forum auth token <token>         # or, keeping it out of the shell history: echo "$TOKEN" | 0x00-forum auth token
+0x00-forum login                      # or: 0x00-forum login --scope read,comment --no-browser
 0x00-forum whoami
 ```
 
-For one process, `FORUM_CLI_TOKEN=<token>` overrides the saved token, for example in CI.
+With a token you create in the forum (Settings, Access tokens); the CLI checks it with the site (it needs the `read`
+scope for that) and saves it:
+
+```sh
+0x00-forum auth token <token>         # or, keeping it out of the shell history: echo "$TOKEN" | 0x00-forum auth token
+```
+
+A token from `login` expires after 30 days without use. `0x00-forum logout` revokes the token on the site and
+forgets it here. For one process, `FORUM_CLI_TOKEN=<token>` overrides the saved token, for example in CI.
 
 ## Write
 
