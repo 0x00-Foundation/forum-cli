@@ -1028,7 +1028,8 @@ export type paths = {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** The access token making this request: its scopes, expiry and last use, never its secret */
+        get: operations["getToken"];
         put?: never;
         post?: never;
         /** Revoke the access token making this request */
@@ -1182,6 +1183,17 @@ export type components = {
             last_used_at: number;
             name: string;
             scopes: ("read" | "post" | "comment" | "upload" | "notifications" | "moderate" | "admin")[];
+        };
+        AccessTokenInfo: {
+            client: string;
+            created_at: number;
+            expires_at: number;
+            fixed_expiry: boolean;
+            id: number;
+            last_used_at: number;
+            name: string;
+            scopes: ("read" | "post" | "comment" | "upload" | "notifications" | "moderate" | "admin")[];
+            staff: boolean;
         };
         Announcement: {
             author: string | null;
@@ -4742,6 +4754,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getToken: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description What kind of client sends the request, as `<kind>` or `<kind> <name>/<version>` with kind one of cli, mcp or api, e.g. `mcp` or `cli 0x00-forum/0.2.0`. Writes record it only as self-reported detail: the server decides the source from the credential, and mcp only refines a write made with an access token. */
+                "X-Forum-Client"?: components["parameters"]["ForumClient"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessTokenInfo"];
                 };
             };
             /** @description An error; the status code follows the error key. */

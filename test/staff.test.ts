@@ -5,7 +5,7 @@ import { configPath, save } from '../src/config';
 import { EXIT_STATUS } from '../src/errors';
 import { STAFF_OPERATIONS } from '../src/staff';
 import * as f from './fixtures';
-import { cli, home, mockSite, servedDocument } from './mock';
+import { cli, home, mockSite, type Handler } from './mock';
 
 type Saved = Parameters<typeof save>[1];
 const signedIn = (extra: Partial<Saved> = {}) => {
@@ -15,6 +15,10 @@ const signedIn = (extra: Partial<Saved> = {}) => {
 };
 const moderator = () => signedIn({ staff: ['moderate'] });
 const administrator = () => signedIn({ staff: ['admin'] });
+
+type Scopes = Parameters<typeof f.token>[0];
+const staffSite = (scopes: Scopes, handlers: Record<string, Handler> = {}) =>
+	mockSite({ 'GET /token': () => f.token(scopes, true), ...handlers });
 
 const sent = (site: ReturnType<typeof mockSite>, path: string) => site.seen.findLast((x) => x.path === path);
 
@@ -43,25 +47,30 @@ describe('visibility', () => {
 		expect(adm.stdout).not.toContain('moderate topic-create');
 	});
 
-	test('a staff command without its scope fails with MISSING_SCOPE and sends nothing', async () => {
-		const site = mockSite({});
-		const r = await cli(['moderate', 'article-lock', '7', '--json'], site, { env: signedIn() });
+	test('a staff command without its scope fails with MISSING_SCOPE and sends only the token lookup', async () => {
+		const site = staffSite(['read', 'post']);
+		const r = await cli(['moderate', 'article-lock', '7', '--json'], site, { env: moderator() });
 		expect(r.status).toBe(EXIT_STATUS.forbidden);
 		expect(r.json()).toMatchObject({ code: 'MISSING_SCOPE' });
-		expect(site.seen).toEqual([]);
+		expect(site.seen.map((x) => x.path)).toEqual(['/token']);
 	});
 
-	test('with FORUM_CLI_TOKEN the scopes come from the document the site serves to that token', async () => {
-		const denied = mockSite({});
+	test('with FORUM_CLI_TOKEN the scopes come from GET /api/token, looked up once per process', async () => {
+		const denied = staffSite(['read']);
 		const r = await cli(['admin', 'access', '--json'], denied, { env: { FORUM_CLI_TOKEN: 'tok' } });
 		expect(r.json()).toMatchObject({ code: 'MISSING_SCOPE' });
-		const site = mockSite({ 'GET /openapi.json': () => servedDocument(['admin']), 'GET /site/access': () => f.access });
-		const ok = await cli(['admin', 'access', '--json'], site, { env: { FORUM_CLI_TOKEN: 'tok' } });
-		expect(ok.json()).toEqual(f.access);
+		const site = staffSite(['admin'], { 'GET /site/access': () => f.access });
+		const env = { FORUM_CLI_TOKEN: 'tok' };
+		expect((await cli(['admin', 'access', '--json'], site, { env })).json()).toEqual(f.access);
+		await cli(['admin', 'access', '--json'], site, { env });
+		expect(site.seen.filter((x) => x.path === '/token')).toHaveLength(1);
+		expect(site.seen.some((x) => x.path === '/openapi.json')).toBe(false);
 	});
 
 	test('the site refusing the scope keeps its stable code', async () => {
-		const site = mockSite({ 'POST /articles/{id}/lock': () => ({ status: 403, body: { error: 'scope' } }) });
+		const site = staffSite(['moderate'], {
+			'POST /articles/{id}/lock': () => ({ status: 403, body: { error: 'scope' } }),
+		});
 		const r = await cli(['moderate', 'article-lock', '7', '--json'], site, { env: moderator() });
 		expect([r.status, r.json()]).toMatchObject([EXIT_STATUS.forbidden, { code: 'MISSING_SCOPE', status: 403 }]);
 	});
@@ -75,7 +84,7 @@ describe('visibility', () => {
 
 describe('moderation', () => {
 	test('topics, article lock, feature and pin send the documented bodies', async () => {
-		const site = mockSite({
+		const site = staffSite(['moderate'], {
 			'POST /topics': () => ({ slug: 'gc' }),
 			'GET /topics/{slug}': () => f.topicPage,
 			'PATCH /topics/{slug}': () => f.ok,
@@ -86,9 +95,11 @@ describe('moderation', () => {
 		const env = moderator();
 		await cli(['moderate', 'topic-create', '--slug', 'gc', '--name', 'GC'], site, { env });
 		await cli(['moderate', 'topic-edit', 'gc', '--description', 'Collectors'], site, { env });
-		await cli(['moderate', 'article-lock', '7', '--off'], site, { env });
-		const featured = await cli(['moderate', 'article-feature', '7', '--off'], site, { env });
+		await cli(['moderate', 'article-lock', '7', '--unlock'], site, { env });
+		const featured = await cli(['moderate', 'article-feature', '7', '--unfeature'], site, { env });
 		await cli(['moderate', 'article-pin', '7', 'tech'], site, { env });
+		expect(sent(site, '/articles/7/boards/tech/pin')!.body).toEqual({ pinned: true });
+		await cli(['moderate', 'article-pin', '7', 'tech', '--unpin'], site, { env });
 		expect(sent(site, '/topics')!.body).toEqual({ slug: 'gc', name: 'GC', description: '' });
 		expect(site.seen.find((x) => x.method === 'PATCH')!.body).toEqual({
 			name: 'Garbage collection',
@@ -96,12 +107,14 @@ describe('moderation', () => {
 		});
 		expect(sent(site, '/articles/7/lock')!.body).toEqual({ locked: false });
 		expect(featured.stdout).toContain('no longer featured');
-		expect(sent(site, '/articles/7/boards/tech/pin')!.body).toEqual({ pinned: true });
+		expect(sent(site, '/articles/7/boards/tech/pin')!.body).toEqual({ pinned: false });
+		await cli(['moderate', 'article-lock', '7'], site, { env });
+		expect(sent(site, '/articles/7/lock')!.body).toEqual({ locked: true });
 	});
 
 	test('RFC decisions and ticket updates send the version they read', async () => {
 		const page = { ...f.ticketPage, agents: [{ id: 5, name: 'lin' }] };
-		const site = mockSite({
+		const site = staffSite(['moderate'], {
 			'GET /rfcs/{id}': () => f.rfcPage,
 			'PATCH /rfcs/{id}/status': () => f.ok,
 			'GET /tickets/{id}': () => page,
@@ -118,7 +131,7 @@ describe('moderation', () => {
 	});
 
 	test('restoring a revision prints where it went', async () => {
-		const site = mockSite({ 'POST /revisions/{id}/restore': () => ({ ok: true, href: '/forum/t/12' }) });
+		const site = staffSite(['moderate'], { 'POST /revisions/{id}/restore': () => ({ ok: true, href: '/forum/t/12' }) });
 		const r = await cli(['moderate', 'revision-restore', '30'], site, { env: moderator() });
 		expect(r.stdout).toContain('https://forum.test/forum/t/12');
 	});
@@ -126,7 +139,7 @@ describe('moderation', () => {
 
 describe('administration', () => {
 	test('board edits keep what is left out; announcements take a Markdown body', async () => {
-		const site = mockSite({
+		const site = staffSite(['admin'], {
 			'GET /boards/{board}': () => f.boardPage,
 			'PATCH /boards/{board}': () => f.ok,
 			'POST /announcements': () => ({ id: 2 }),
@@ -146,7 +159,7 @@ describe('administration', () => {
 	});
 
 	test('group commands act on the site, or on a board with --board', async () => {
-		const site = mockSite({
+		const site = staffSite(['admin'], {
 			'GET /site/access': () => f.access,
 			'POST /site/groups/{id}/policies': () => f.ok,
 			'DELETE /boards/{board}/groups/{id}/members/{name}': () => f.ok,
@@ -168,7 +181,7 @@ describe('administration', () => {
 });
 
 describe('signing in with staff scopes', () => {
-	test('login --scope saves the staff scopes and the fixed expiry, and whoami shows them', async () => {
+	test('login --scope saves the staff scopes, and whoami shows the scopes and fixed expiry from GET /api/token', async () => {
 		const site = mockSite({
 			'POST /cli/login': () => ({
 				device_code: 'dev-123',
@@ -179,17 +192,17 @@ describe('signing in with staff scopes', () => {
 			}),
 			'POST /cli/token': () => ({ ...f.session(), token: '0x00_staff' }),
 			'GET /session': () => f.session(),
+			'GET /token': () => f.token(['read', 'moderate'], true),
 		});
 		const env = home();
 		const r = await cli(['login', '--scope', 'read,moderate', '--no-browser', '--json'], site, { env });
-		const out = r.json<{ scopes: string[]; expires_at: number }>();
-		expect(out.scopes).toEqual(['read', 'moderate']);
-		expect(out.expires_at - Date.now() / 1000).toBeGreaterThan(7 * 86400 - 60);
+		const out = r.json<{ token: { scopes: string[]; fixed_expiry: boolean } }>();
+		expect(out.token).toMatchObject({ scopes: ['read', 'moderate'], fixed_expiry: true });
 		expect(sent(site, '/cli/login')!.body).toEqual({ scopes: ['read', 'moderate'] });
 		const saved = JSON.parse(readFileSync(configPath(env), 'utf8')) as Saved;
 		expect(saved.staff).toEqual(['moderate']);
 		const who = await cli(['whoami'], site, { env });
-		expect(who.stdout).toContain('Staff scopes: moderate');
-		expect(who.stdout).toContain('Token expires');
+		expect(who.stdout).toContain('Token agent: read, moderate');
+		expect(who.stdout).toContain('however much it is used');
 	});
 });

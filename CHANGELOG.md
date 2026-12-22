@@ -10,8 +10,9 @@ Pins contract 0.2.1.
   and pin, RFC status, ticket updates, revision restore) and `0x00-forum admin` (boards and projects, announcements,
   groups, members and policy bindings). They are listed and run only when the token carries the `moderate` or
   `admin` scope; otherwise they fail with `MISSING_SCOPE`.
-- `0x00-forum login --scope` accepts `moderate` and `admin`; the saved token remembers its staff scopes and its fixed
-  7-day expiry, and `whoami` shows them.
+- `0x00-forum login --scope` accepts `moderate` and `admin`. `login`, `auth token` and `whoami` show the token's
+  scopes and expiry from `GET /api/token`; a staff token expires 7 days after creation.
+- `moderate article-lock --unlock`, `article-feature --unfeature` and `article-pin --unpin` undo each action.
 - MCP staff tools for the same operations, plus thread moderation: they appear only with `--allow-staff` or
   `FORUM_CLI_MCP_STAFF=1` and a token with the matching scope, independent of the write switch, and carry destructive
   annotations where they delete, lock or change permissions.
@@ -19,7 +20,7 @@ Pins contract 0.2.1.
 ### Changed
 
 - `login` without `--scope` asks for the member scopes only.
-- `whoami --json` adds `token.staff` and `token.expires_at`.
+- `whoami --json`, `login --json` and `auth token --json` include `token`, the token as `GET /api/token` returns it.
 
 ## 0.2.0
 

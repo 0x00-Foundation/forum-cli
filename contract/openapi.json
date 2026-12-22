@@ -490,6 +490,70 @@
 				],
 				"additionalProperties": false
 			},
+			"AccessTokenInfo": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"name": {
+						"type": "string"
+					},
+					"scopes": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"enum": [
+								"read",
+								"post",
+								"comment",
+								"upload",
+								"notifications",
+								"moderate",
+								"admin"
+							]
+						}
+					},
+					"client": {
+						"type": "string"
+					},
+					"created_at": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"last_used_at": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"expires_at": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"fixed_expiry": {
+						"type": "boolean"
+					},
+					"staff": {
+						"type": "boolean"
+					}
+				},
+				"required": [
+					"id",
+					"name",
+					"scopes",
+					"client",
+					"created_at",
+					"last_used_at",
+					"expires_at",
+					"fixed_expiry",
+					"staff"
+				],
+				"additionalProperties": false
+			},
 			"Uploaded": {
 				"type": "object",
 				"properties": {
@@ -4534,6 +4598,40 @@
 			}
 		},
 		"/token": {
+			"get": {
+				"operationId": "getToken",
+				"summary": "The access token making this request: its scopes, expiry and last use, never its secret",
+				"tags": [
+					"tokens"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/AccessTokenInfo"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			},
 			"delete": {
 				"operationId": "deleteToken",
 				"summary": "Revoke the access token making this request",

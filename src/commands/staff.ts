@@ -8,7 +8,6 @@ import type { StaffScope } from '../forum';
 type Staff = Omit<Command, 'group' | 'scope'>;
 
 const done = (ctx: Context, r: unknown, message: string) => ctx.print(r, () => [message]);
-const on = (ctx: Context) => !ctx.opts.off;
 const board = (ctx: Context) => ctx.opts.board;
 const where = (ctx: Context) => (board(ctx) ? `board ${board(ctx)}` : 'the site');
 const groupId = (ctx: Context) => id(ctx.args[0], 'group id');
@@ -56,32 +55,34 @@ const moderation: Staff[] = [
 	},
 	{
 		name: 'article-lock',
-		usage: '<id> [--off]',
-		summary: 'Lock the comments of an article, or unlock them with --off',
+		usage: '<id> [--unlock]',
+		summary: 'Lock the comments of an article, or unlock them with --unlock',
 		run: async (ctx) => {
 			const n = id(ctx.args[0], 'article id');
-			done(ctx, await moderate.lockArticle(ctx.api, n, on(ctx)), on(ctx) ? `Locked #${n}.` : `Unlocked #${n}.`);
+			const locked = !ctx.opts.unlock;
+			done(ctx, await moderate.lockArticle(ctx.api, n, locked), locked ? `Locked #${n}.` : `Unlocked #${n}.`);
 		},
 	},
 	{
 		name: 'article-feature',
-		usage: '<id> [--off]',
-		summary: 'Feature an article on the blog, or stop with --off',
+		usage: '<id> [--unfeature]',
+		summary: 'Feature an article on the blog, or stop featuring it with --unfeature',
 		run: async (ctx) => {
 			const n = id(ctx.args[0], 'article id');
-			const r = await moderate.featureArticle(ctx.api, n, on(ctx));
+			const r = await moderate.featureArticle(ctx.api, n, !ctx.opts.unfeature);
 			done(ctx, r, r.featured_at ? `Featured #${n} since ${date(r.featured_at)}.` : `#${n} is no longer featured.`);
 		},
 	},
 	{
 		name: 'article-pin',
-		usage: '<id> <board> [--off]',
-		summary: 'Pin an article in a board, or unpin it with --off',
+		usage: '<id> <board> [--unpin]',
+		summary: 'Pin an article in a board, or unpin it with --unpin',
 		run: async (ctx) => {
 			const n = id(ctx.args[0], 'article id');
 			const where = required(ctx.args[1], 'board');
-			const r = await moderate.pinArticle(ctx.api, n, where, on(ctx));
-			done(ctx, r, on(ctx) ? `Pinned #${n} in ${where}.` : `Unpinned #${n} in ${where}.`);
+			const pinned = !ctx.opts.unpin;
+			const r = await moderate.pinArticle(ctx.api, n, where, pinned);
+			done(ctx, r, pinned ? `Pinned #${n} in ${where}.` : `Unpinned #${n} in ${where}.`);
 		},
 	},
 	{

@@ -8,7 +8,7 @@ import { staffCommands } from './commands/staff';
 import { supportCommands } from './commands/support';
 import { apiCommand } from './commands/api';
 import { writeCommands } from './commands/write';
-import { credentials, type Credentials, type Saved } from './config';
+import { credentials, type Credentials } from './config';
 import { CliError, usage } from './errors';
 import { style, type Style } from './format';
 import type { StaffScope } from './forum';
@@ -61,7 +61,9 @@ const OPTIONS = {
 	intro: { type: 'string' },
 	repo: { type: 'string' },
 	homepage: { type: 'string' },
-	off: { type: 'boolean' },
+	unlock: { type: 'boolean' },
+	unpin: { type: 'boolean' },
+	unfeature: { type: 'boolean' },
 } satisfies ParseArgsConfig['options'];
 
 export type Options = ReturnType<typeof parseArgs<{ options: typeof OPTIONS; allowPositionals: true }>>['values'];
@@ -74,7 +76,6 @@ export interface Context {
 	site: string;
 	conn: Connection;
 	api: Api;
-	saved: Partial<Saved> | null;
 	print: <T>(value: T, human: (value: T) => string[]) => void;
 }
 
@@ -154,9 +155,8 @@ export async function run(argv: string[], io: Io): Promise<number> {
 		const print: Context['print'] = (value, human) =>
 			io.stdout(`${json ? JSON.stringify(value, null, 2) : human(value).join('\n')}\n`);
 		const conn = connection(io, creds, 'cli');
-		if (command.scope && !(await heldStaff(creds.saved, conn)).includes(command.scope))
-			throw missingScope(command.scope);
-		await command.run({ args, opts, io, s, site: creds.site, conn, api: connect(conn), print, saved: creds.saved });
+		if (command.scope && !(await heldStaff(conn)).includes(command.scope)) throw missingScope(command.scope);
+		await command.run({ args, opts, io, s, site: creds.site, conn, api: connect(conn), print });
 		return 0;
 	} catch (e) {
 		const error =

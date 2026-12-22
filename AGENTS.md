@@ -32,8 +32,8 @@ in `contract/openapi.json` and generates the typed client types in `src/api/sche
 - `src/mcp.ts`: the MCP server behind `0x00-forum mcp`; read tools always, write tools only when enabled. Tool
   descriptions warn that forum content is untrusted, and annotations must say truthfully what a tool does.
 - `src/staff.ts`: the staff operations of the contract (`STAFF_OPERATIONS`, checked against the contract by a test),
-  their requests, and how a token's staff scopes are learnt; shared by the CLI's `moderate` and `admin` commands and the
-  MCP server.
+  their requests, and the current token's scopes and expiry from `GET /api/token` (looked up once per process);
+  shared by the CLI's `moderate` and `admin` commands and the MCP server.
 - `src/mcp-staff.ts`: the MCP staff tools, registered per staff scope when the server runs with `--allow-staff`.
 - `src/render.ts`: the human form of threads, articles, RFCs, comments and notifications.
 - `src/input.ts`: Markdown bodies from `--body`, `--file` or standard input.

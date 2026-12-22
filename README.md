@@ -67,8 +67,8 @@ role allows at that moment.
 `0x00-forum moderate` covers topics, article locks, features and pins, RFC decisions, ticket updates and restoring a
 revision; `0x00-forum admin` covers boards and projects, announcements, groups, their members and policy bindings.
 Thread moderation stays `0x00-forum mod`. These commands are listed in `--help` only when the saved token carries
-their scope; without it they answer `MISSING_SCOPE` (exit status 4). With `FORUM_CLI_TOKEN`, the CLI learns the
-token's staff scopes from the API document the site serves to it.
+their scope; without it they answer `MISSING_SCOPE` (exit status 4). Whatever the token came from (`login`,
+`auth token` or `FORUM_CLI_TOKEN`), the CLI reads its scopes and expiry from `GET /api/token`, once per run.
 
 ## Agents
 

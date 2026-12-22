@@ -315,3 +315,15 @@ export const access: S['Access'] = {
 	],
 	spaces: [],
 };
+
+export const token = (scopes: S['AccessTokenInfo']['scopes'], fixed = false): S['AccessTokenInfo'] => ({
+	id: 5,
+	name: 'agent',
+	scopes,
+	client: 'CLI',
+	created_at: T0,
+	last_used_at: T0,
+	expires_at: T0 + 7 * 86400,
+	fixed_expiry: fixed,
+	staff: scopes.some((s) => s === 'moderate' || s === 'admin'),
+});

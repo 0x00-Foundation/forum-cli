@@ -8,6 +8,7 @@ import { cli, home, mockSite } from './mock';
 
 const asTokenHolder = () =>
 	mockSite({
+		'GET /token': () => f.token(['read']),
 		'GET /session': ({ headers }) =>
 			headers.get('authorization') === 'Bearer 0x00_new' ? f.session() : { status: 401, body: { error: 'auth' } },
 	});
@@ -28,7 +29,7 @@ describe('auth token', () => {
 
 	test('reads the token from standard input', async () => {
 		const r = await cli(['auth', 'token', '--json'], asTokenHolder(), { stdin: '0x00_new\n' });
-		expect(r.json()).toEqual({ site: 'https://forum.test', name: 'ada', staff: [] });
+		expect(r.json()).toEqual({ site: 'https://forum.test', name: 'ada', token: f.token(['read']) });
 	});
 
 	test('a token the site refuses is not saved', async () => {
@@ -99,9 +100,10 @@ describe('login', () => {
 		expires_in: 9,
 		interval: 3,
 	};
-	const approvingAfter = (polls: number, scopes?: unknown) => {
+	const approvingAfter = (polls: number, scopes?: Parameters<typeof f.token>[0]) => {
 		let n = 0;
 		return mockSite({
+			'GET /token': () => f.token(scopes ?? [...MEMBER_SCOPES]),
 			'POST /cli/login': ({ body }) => {
 				expect(body).toEqual(scopes === undefined ? {} : { scopes });
 				return started;
@@ -120,14 +122,15 @@ describe('login', () => {
 		expect(r.stderr).toContain('BCDF-GHJK');
 		expect(r.opened).toEqual(['https://forum.test/forum/cli']);
 		expect(r.slept).toEqual([3000, 3000]);
-		expect(r.json()).toEqual({ site: 'https://forum.test', name: 'ada', scopes: [...MEMBER_SCOPES], expires_at: null });
+		expect(r.json()).toEqual({ site: 'https://forum.test', name: 'ada', token: f.token([...MEMBER_SCOPES]) });
 		expect(JSON.parse(readFileSync(configPath(r.env), 'utf8'))).toEqual({
 			site: 'https://forum.test',
 			token: '0x00_dev',
 			staff: [],
-			expires_at: null,
 		});
-		expect(site.seen.every((x) => !x.headers.has('authorization'))).toBe(true);
+		const signIn = site.seen.filter((x) => x.path !== '/token');
+		expect(signIn.every((x) => !x.headers.has('authorization'))).toBe(true);
+		expect(site.seen.find((x) => x.path === '/token')!.headers.get('authorization')).toBe('Bearer 0x00_dev');
 	});
 
 	test('asks for fewer scopes and can leave the browser closed', async () => {

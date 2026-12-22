@@ -30,20 +30,6 @@ function operation(method: string, path: string) {
 	return null;
 }
 
-type Served = { paths: Record<string, Record<string, { tags?: string[]; 'x-scope'?: string }>> };
-
-export const servedDocument = (scopes: string[] = []): Served => ({
-	...(contract as unknown as Served),
-	paths: Object.fromEntries(
-		Object.entries((contract as unknown as Served).paths).map(([path, ops]) => [
-			path,
-			Object.fromEntries(
-				Object.entries(ops).filter(([, op]) => !op.tags?.includes('staff') || scopes.includes(op['x-scope'] ?? '')),
-			),
-		]),
-	),
-});
-
 export function mockSite(handlers: Record<string, Handler>) {
 	const seen: Seen[] = [];
 	const fetch = async (request: Request) => {
@@ -64,10 +50,6 @@ export function mockSite(handlers: Record<string, Handler>) {
 		const media = /^image\//.test(type) && path === '/uploads';
 		if (request.method !== 'GET' && !type.startsWith('application/json') && !media)
 			return Response.json({ error: 'origin' }, { status: 403 });
-		if (request.method === 'GET' && path === '/openapi.json') {
-			const served = handlers['GET /openapi.json']?.({ ...req, params: {} }) ?? servedDocument();
-			return Response.json(served);
-		}
 		const found = operation(request.method, path);
 		if (!found) throw new Error(`not in the contract: ${request.method} ${path}`);
 		const declared = new Set((found.op.parameters ?? []).filter((p) => p.in === 'query').map((p) => p.name));

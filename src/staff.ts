@@ -1,8 +1,8 @@
-import type { operations, paths } from './api/schema';
+import type { components, operations, paths } from './api/schema';
 import { every } from './args';
-import { call, raw, type Api, type Connection } from './client';
+import { call, connect, type Api, type Connection } from './client';
 import { CliError, usage } from './errors';
-import { STAFF_SCOPES, type Json, type StaffScope } from './forum';
+import { staffIn, type Json, type StaffScope } from './forum';
 
 type Status<O extends 'patchRfcsByIdStatus' | 'patchTicketsById'> = Json<operations[O]>['status'];
 
@@ -70,21 +70,20 @@ export const STAFF_OPERATIONS = {
 	'DELETE /boards/{board}/groups/{id}/members/{name}': 'admin',
 } as const satisfies Partial<Record<StaffKey, StaffScope>>;
 
-interface Served {
-	paths?: Record<string, Record<string, { tags?: string[]; 'x-scope'?: string }>>;
+export type TokenInfo = components['schemas']['AccessTokenInfo'];
+
+const known = new WeakMap<Connection['fetch'], Map<string, Promise<TokenInfo>>>();
+
+export function tokenInfo(conn: Connection): Promise<TokenInfo> | null {
+	if (!conn.token) return null;
+	const site = known.get(conn.fetch) ?? new Map<string, Promise<TokenInfo>>();
+	known.set(conn.fetch, site);
+	const key = `${conn.site} ${conn.token}`;
+	if (!site.has(key)) site.set(key, call(connect(conn).GET('/token')));
+	return site.get(key)!;
 }
 
-export async function discoverStaff(conn: Connection): Promise<StaffScope[]> {
-	if (!conn.token) return [];
-	const doc = (await raw(conn, 'GET', '/openapi.json')) as Served;
-	const scopes = Object.values(doc.paths ?? {}).flatMap((ops) =>
-		Object.values(ops).flatMap((op) => (op.tags?.includes('staff') && op['x-scope'] ? [op['x-scope']] : [])),
-	);
-	return STAFF_SCOPES.filter((s) => scopes.includes(s));
-}
-
-export const heldStaff = async (saved: { staff?: StaffScope[] } | null, conn: Connection) =>
-	saved ? (saved.staff ?? []) : discoverStaff(conn);
+export const heldStaff = async (conn: Connection) => staffIn((await tokenInfo(conn))?.scopes ?? []);
 
 export const missingScope = (scope: StaffScope) =>
 	new CliError(

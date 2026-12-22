@@ -4,9 +4,9 @@ import { call, connect } from '../client';
 import type { Command, Context } from '../cli';
 import { envToken, forget, save } from '../config';
 import { CliError, siteError, usage } from '../errors';
-import { date } from '../format';
-import { MEMBER_SCOPES, STAFF_TOKEN_DAYS, staffIn, TOKEN_SCOPES } from '../forum';
-import { discoverStaff } from '../staff';
+import { date, type Style } from '../format';
+import { staffIn, TOKEN_SCOPES } from '../forum';
+import { tokenInfo, type TokenInfo } from '../staff';
 import { list } from '../input';
 import type { Io } from '../io';
 import { articleLine, more, noticeLine, rfcLine } from '../render';
@@ -22,6 +22,14 @@ async function signedIn(api: Api) {
 	if (!user) throw siteError('auth', 401);
 	return user;
 }
+
+const expiry = (s: Style, t: TokenInfo) => [
+	s.dim(
+		t.fixed_expiry
+			? `Expires ${date(t.expires_at)}${t.staff ? ', however much it is used' : ''}.`
+			: `Expires ${date(t.expires_at)} unless it is used before then.`,
+	),
+];
 
 async function readToken({ args, io }: Context): Promise<string> {
 	const value = args[1] ?? (io.interactive ? undefined : (await io.stdin()).trim());
@@ -56,14 +64,12 @@ export const accountCommands: Command[] = [
 			io.stderr(`Approve this sign-in with the code ${s.bold(started.user_code)} at\n  ${started.verify_url}\n`);
 			if (!opts['no-browser']) io.open(started.verify_url);
 			const { token, user } = await approved(api, io, started);
-			const granted = scopes ?? [...MEMBER_SCOPES];
-			const staff = staffIn(granted);
-			const expires_at = staff.length ? Math.floor(Date.now() / 1000) + STAFF_TOKEN_DAYS * 86400 : null;
-			save(io.env, { site, token, staff, expires_at });
+			const info = await tokenInfo({ ...conn, token })!;
+			save(io.env, { site, token, staff: staffIn(info.scopes) });
 			if (envToken(io.env)) io.stderr('Note: FORUM_CLI_TOKEN is set and overrides the saved token.\n');
-			print({ site, name: user?.name ?? null, scopes: granted, expires_at }, (r) => [
-				`Signed in to ${r.site} as ${s.bold(r.name ?? '(no name yet)')} with ${r.scopes.join(', ')}.`,
-				...(r.expires_at ? [s.dim(`Staff token: it expires ${date(r.expires_at)}, however much it is used.`)] : []),
+			print({ site, name: user?.name ?? null, token: info }, (r) => [
+				`Signed in to ${r.site} as ${s.bold(r.name ?? '(no name yet)')} with ${r.token.scopes.join(', ')}.`,
+				...expiry(s, r.token),
 			]);
 		},
 	},
@@ -95,12 +101,12 @@ export const accountCommands: Command[] = [
 					'The site did not accept this token, or it lacks the read scope.',
 					401,
 				);
-			const staff = await discoverStaff({ ...ctx.conn, token });
-			save(ctx.io.env, { site: ctx.site, token, staff });
+			const info = await tokenInfo({ ...ctx.conn, token })!;
+			save(ctx.io.env, { site: ctx.site, token, staff: staffIn(info.scopes) });
 			if (envToken(ctx.io.env)) ctx.io.stderr('Note: FORUM_CLI_TOKEN is set and overrides the saved token.\n');
-			ctx.print({ site: ctx.site, name: user.name, staff }, (r) => [
-				`Signed in to ${r.site} as ${ctx.s.bold(r.name ?? '(no name yet)')}.`,
-				...(r.staff.length ? [ctx.s.dim(`Staff scopes: ${r.staff.join(', ')}.`)] : []),
+			ctx.print({ site: ctx.site, name: user.name, token: info }, (r) => [
+				`Signed in to ${r.site} as ${ctx.s.bold(r.name ?? '(no name yet)')} with ${r.token.scopes.join(', ')}.`,
+				...expiry(ctx.s, r.token),
 			]);
 		},
 	},
@@ -109,19 +115,14 @@ export const accountCommands: Command[] = [
 		group: 'Account',
 		usage: '',
 		summary: 'Who you are signed in as',
-		run: async ({ api, conn, s, site, saved, print }) => {
-			const user = await signedIn(api);
-			const token = {
-				staff: saved ? (saved.staff ?? []) : await discoverStaff(conn),
-				expires_at: saved?.expires_at ?? null,
-			};
+		run: async ({ api, conn, s, site, print }) => {
+			const [user, token] = await Promise.all([signedIn(api), tokenInfo(conn)]);
 			print({ ...user, token }, (u) => [
 				`${s.bold(u.name ?? '(no name yet)')} <${u.email}>`,
 				s.dim(
 					`${site} · member since ${date(u.created_at)}${u.github_login ? ` · github.com/${u.github_login}` : ''} · ${u.unread_notifications} unread`,
 				),
-				...(u.token.staff.length ? [`Staff scopes: ${u.token.staff.join(', ')}`] : []),
-				...(u.token.expires_at ? [s.dim(`Token expires ${date(u.token.expires_at)}`)] : []),
+				...(u.token ? [`Token ${u.token.name}: ${u.token.scopes.join(', ')}`, ...expiry(s, u.token)] : []),
 			]);
 		},
 	},

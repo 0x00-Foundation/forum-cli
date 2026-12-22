@@ -11,7 +11,6 @@ export interface Saved {
 	site: string;
 	token: string;
 	staff?: StaffScope[];
-	expires_at?: number | null;
 }
 
 export interface Credentials {

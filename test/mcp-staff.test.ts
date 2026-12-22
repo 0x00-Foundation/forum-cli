@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { afterAll, describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
@@ -187,13 +187,24 @@ describe('staff tools', () => {
 });
 
 describe('0x00-forum mcp --allow-staff', () => {
+	const site = Bun.serve({
+		port: 0,
+		fetch: (req) => {
+			const scopes = (req.headers.get('authorization') ?? '').replace('Bearer ', '').split('-');
+			return new URL(req.url).pathname === '/api/token'
+				? Response.json(f.token(scopes.filter((s) => s !== 'none') as StaffScope[], true))
+				: Response.json({ error: 'notFound' }, { status: 404 });
+		},
+	});
+	afterAll(() => site.stop());
+
 	const listed = async (args: string[], staff: StaffScope[], env: Record<string, string> = {}) => {
 		const config = home();
-		save(config, { site: 'https://forum.test', token: 'saved', staff });
+		save(config, { site: site.url.origin, token: ['none', ...staff].join('-') });
 		const transport = new StdioClientTransport({
 			command: process.execPath,
 			args: [join(import.meta.dir, '../src/main.ts'), 'mcp', ...args],
-			env: { PATH: process.env.PATH ?? '', FORUM_CLI_SITE: 'https://forum.test', ...config, ...env },
+			env: { PATH: process.env.PATH ?? '', FORUM_CLI_SITE: site.url.origin, ...config, ...env },
 		});
 		const client = new Client({ name: 'test', version: '1' });
 		await client.connect(transport);
