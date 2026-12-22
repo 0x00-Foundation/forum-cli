@@ -2,6 +2,7 @@ import { parseArgs, type ParseArgsConfig } from 'node:util';
 import pkg from '../package.json' with { type: 'json' };
 import { connect, type Api, type ClientKind, type Connection } from './client';
 import { accountCommands } from './commands/account';
+import { mcpCommand } from './commands/agents';
 import { readCommands } from './commands/read';
 import { supportCommands } from './commands/support';
 import { apiCommand } from './commands/api';
@@ -45,6 +46,7 @@ const OPTIONS = {
 	publish: { type: 'boolean' },
 	reply: { type: 'string' },
 	data: { type: 'string', short: 'd' },
+	'allow-writes': { type: 'boolean' },
 } satisfies ParseArgsConfig['options'];
 
 export type Options = ReturnType<typeof parseArgs<{ options: typeof OPTIONS; allowPositionals: true }>>['values'];
@@ -62,13 +64,20 @@ export interface Context {
 
 export interface Command {
 	name: string;
-	group: 'Account' | 'Reading' | 'Writing' | 'Support' | 'Other';
+	group: 'Account' | 'Reading' | 'Writing' | 'Support' | 'Agents' | 'Other';
 	usage: string;
 	summary: string;
 	run: (ctx: Context) => Promise<void>;
 }
 
-const COMMANDS: Command[] = [...accountCommands, ...readCommands, ...writeCommands, ...supportCommands, apiCommand];
+const COMMANDS: Command[] = [
+	...accountCommands,
+	...readCommands,
+	...writeCommands,
+	...supportCommands,
+	mcpCommand,
+	apiCommand,
+];
 
 export const connection = (io: Io, creds: Credentials, kind: ClientKind): Connection => ({
 	...creds,
