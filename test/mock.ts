@@ -35,13 +35,15 @@ export function mockSite(handlers: Record<string, Handler>) {
 	const fetch = async (request: Request) => {
 		const url = new URL(request.url);
 		const path = url.pathname.replace(/^\/api/, '');
-		const text = request.method === 'GET' ? '' : await request.text();
+		const json = request.headers.get('content-type')?.startsWith('application/json');
+		const bytes = request.method === 'GET' ? null : new Uint8Array(await request.arrayBuffer());
+		const text = bytes && json ? new TextDecoder().decode(bytes) : '';
 		const req: Seen = {
 			method: request.method,
 			path,
 			query: url.searchParams,
 			headers: request.headers,
-			body: text ? JSON.parse(text) : undefined,
+			body: text ? JSON.parse(text) : bytes?.length ? bytes : undefined,
 		};
 		seen.push(req);
 		const found = operation(request.method, path);
@@ -62,18 +64,25 @@ export function mockSite(handlers: Record<string, Handler>) {
 	return { fetch, seen };
 }
 
-export async function cli(argv: string[], site: { fetch: Io['fetch'] }, env: Record<string, string> = {}) {
+export const home = () => ({ XDG_CONFIG_HOME: mkdtempSync(join(tmpdir(), 'forum-cli-')) });
+
+export interface Terminal {
+	env?: Record<string, string>;
+	stdin?: string;
+}
+
+export async function cli(argv: string[], site: { fetch: Io['fetch'] }, { env = {}, stdin = '' }: Terminal = {}) {
 	let stdout = '';
 	let stderr = '';
 	const io: Io = {
-		env: { XDG_CONFIG_HOME: mkdtempSync(join(tmpdir(), 'forum-cli-')), FORUM_CLI_SITE: 'https://forum.test', ...env },
+		env: { ...home(), FORUM_CLI_SITE: 'https://forum.test', ...env },
 		fetch: site.fetch,
 		stdout: (t) => void (stdout += t),
 		stderr: (t) => void (stderr += t),
-		stdin: async () => '',
+		stdin: async () => stdin,
 		interactive: false,
 		color: false,
 	};
 	const status = await run(argv, io);
-	return { status, stdout, stderr, json: () => JSON.parse(stdout) as unknown };
+	return { status, stdout, stderr, env: io.env, json: <T = unknown>() => JSON.parse(stdout) as T };
 }

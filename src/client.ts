@@ -14,16 +14,14 @@ export interface Connection {
 
 export type Api = ReturnType<typeof connect>;
 
+const headers = (c: Connection): Record<string, string> => ({
+	'user-agent': `0x00-forum/${c.version}`,
+	'x-forum-client': c.kind,
+	...(c.token ? { authorization: `Bearer ${c.token}` } : {}),
+});
+
 export const connect = (c: Connection) =>
-	createClient<paths>({
-		baseUrl: `${c.site}/api`,
-		fetch: c.fetch,
-		headers: {
-			'user-agent': `0x00-forum/${c.version}`,
-			'x-forum-client': c.kind,
-			...(c.token ? { authorization: `Bearer ${c.token}` } : {}),
-		},
-	});
+	createClient<paths>({ baseUrl: `${c.site}/api`, fetch: c.fetch, headers: headers(c) });
 
 interface Answer<T> {
 	data?: T;
@@ -42,3 +40,20 @@ export async function call<T>(request: Promise<Answer<T>>): Promise<T> {
 	const key = (answer.error as { error?: unknown } | undefined)?.error;
 	throw siteError(typeof key === 'string' ? key : undefined, answer.response.status);
 }
+
+export const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const;
+export type Method = (typeof METHODS)[number];
+
+async function send(c: Connection, method: Method, path: string, body: unknown): Promise<Answer<unknown>> {
+	const response = await c.fetch(
+		new Request(`${c.site}/api${path}`, {
+			method,
+			headers: body === undefined ? headers(c) : { ...headers(c), 'content-type': 'application/json' },
+			body: body === undefined ? undefined : JSON.stringify(body),
+		}),
+	);
+	const parsed: unknown = await response.json().catch(() => null);
+	return response.ok ? { data: parsed, response } : { error: parsed, response };
+}
+
+export const raw = (c: Connection, method: Method, path: string, body?: unknown) => call(send(c, method, path, body));

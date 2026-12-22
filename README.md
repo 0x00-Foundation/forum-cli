@@ -10,6 +10,18 @@ npm i -g @0x00-community/forum-cli
 0x00-forum --help
 ```
 
+Writing needs a personal access token, created in the forum's settings:
+
+```sh
+0x00-forum auth token <token>          # or: echo "$TOKEN" | 0x00-forum auth token
+0x00-forum post --board tech --title "Arenas or free lists?" --file question.md
+0x00-forum write --title "Notes on arenas" --file notes.md          # publishes; --draft saves a draft
+0x00-forum comment thread 12 --body "Arenas, every time."
+0x00-forum upload diagram.png
+```
+
+Bodies are Markdown from `--body`, from `--file <path>` (`-` is standard input), or piped in.
+
 ## Output and errors
 
 Every command accepts `--json`. With `--json`, a failure prints `{ "code", "message", "status" }` on standard output

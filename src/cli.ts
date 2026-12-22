@@ -1,7 +1,11 @@
 import { parseArgs, type ParseArgsConfig } from 'node:util';
 import pkg from '../package.json' with { type: 'json' };
-import { connect, type Api, type ClientKind } from './client';
+import { connect, type Api, type ClientKind, type Connection } from './client';
+import { accountCommands } from './commands/account';
 import { readCommands } from './commands/read';
+import { supportCommands } from './commands/support';
+import { apiCommand } from './commands/api';
+import { writeCommands } from './commands/write';
 import { credentials, type Credentials } from './config';
 import { CliError, usage } from './errors';
 import { style, type Style } from './format';
@@ -24,6 +28,23 @@ const OPTIONS = {
 	type: { type: 'string' },
 	lang: { type: 'string' },
 	page: { type: 'string', short: 'p' },
+	user: { type: 'string' },
+	status: { type: 'string' },
+	mine: { type: 'boolean' },
+	filter: { type: 'string' },
+	title: { type: 'string', short: 't' },
+	body: { type: 'string' },
+	file: { type: 'string', short: 'f' },
+	kind: { type: 'string' },
+	topics: { type: 'string' },
+	summary: { type: 'string' },
+	cover: { type: 'string' },
+	project: { type: 'string' },
+	series: { type: 'string' },
+	draft: { type: 'boolean' },
+	publish: { type: 'boolean' },
+	reply: { type: 'string' },
+	data: { type: 'string', short: 'd' },
 } satisfies ParseArgsConfig['options'];
 
 export type Options = ReturnType<typeof parseArgs<{ options: typeof OPTIONS; allowPositionals: true }>>['values'];
@@ -34,38 +55,43 @@ export interface Context {
 	io: Io;
 	s: Style;
 	site: string;
-	token: string | null;
+	conn: Connection;
 	api: Api;
 	print: <T>(value: T, human: (value: T) => string[]) => void;
 }
 
 export interface Command {
 	name: string;
-	group: 'Account' | 'Reading' | 'Writing' | 'Agents';
+	group: 'Account' | 'Reading' | 'Writing' | 'Support' | 'Other';
 	usage: string;
 	summary: string;
 	run: (ctx: Context) => Promise<void>;
 }
 
-const COMMANDS: Command[] = [...readCommands];
+const COMMANDS: Command[] = [...accountCommands, ...readCommands, ...writeCommands, ...supportCommands, apiCommand];
 
-export const client = (io: Io, creds: Credentials, kind: ClientKind) =>
-	connect({ ...creds, kind, version: VERSION, fetch: io.fetch });
+export const connection = (io: Io, creds: Credentials, kind: ClientKind): Connection => ({
+	...creds,
+	kind,
+	version: VERSION,
+	fetch: io.fetch,
+});
 
 function help(s: Style): string {
 	const groups = [...new Set(COMMANDS.map((c) => c.group))];
-	const width = Math.max(...COMMANDS.map((c) => `${c.name} ${c.usage}`.length)) + 2;
+	const width = Math.max(...COMMANDS.map((c) => c.name.length)) + 4;
+	const line = (c: Command) => [
+		`  ${c.name.padEnd(width)}${c.summary}`,
+		...(c.usage ? [`  ${' '.repeat(width)}${s.dim(c.usage)}`] : []),
+	];
 	return [
 		`${s.bold(BIN)} ${VERSION} — the 0x00 Community forum from the terminal`,
-		...groups.flatMap((g) => [
-			'',
-			s.bold(g),
-			...COMMANDS.filter((c) => c.group === g).map((c) => `  ${`${c.name} ${c.usage}`.padEnd(width)}${c.summary}`),
-		]),
+		...groups.flatMap((g) => ['', s.bold(g), ...COMMANDS.filter((c) => c.group === g).flatMap(line)]),
 		'',
 		s.bold('Options'),
 		'  --site <url>    Forum to talk to (default https://0x00.community, or $FORUM_CLI_SITE)',
 		'  --json          Print JSON; failures print {"code", "message", "status"}',
+		'  --body, --file  A Markdown body as text, or from a file (- is standard input); piped input works too',
 		'  --help, --version',
 		'',
 		'$FORUM_CLI_TOKEN overrides the saved token.',
@@ -93,7 +119,8 @@ export async function run(argv: string[], io: Io): Promise<number> {
 		const creds = credentials(io.env, opts.site ?? opts.host);
 		const print: Context['print'] = (value, human) =>
 			io.stdout(`${json ? JSON.stringify(value, null, 2) : human(value).join('\n')}\n`);
-		await command.run({ args, opts, io, s, ...creds, api: client(io, creds, 'cli'), print });
+		const conn = connection(io, creds, 'cli');
+		await command.run({ args, opts, io, s, site: creds.site, conn, api: connect(conn), print });
 		return 0;
 	} catch (e) {
 		const error =

@@ -28,10 +28,12 @@ function read(env: Env): Partial<Saved> {
 	}
 }
 
+export const envToken = (env: Env) => env.FORUM_CLI_TOKEN || env.FORUM_TOKEN || null;
+
 export function credentials(env: Env, siteFlag?: string): Credentials {
 	const saved = read(env);
 	const site = (siteFlag || env.FORUM_CLI_SITE || env.FORUM_HOST || saved.site || DEFAULT_SITE).replace(/\/+$/, '');
-	const token = env.FORUM_CLI_TOKEN || env.FORUM_TOKEN || (saved.site === site ? (saved.token ?? null) : null);
+	const token = envToken(env) ?? (saved.site === site ? (saved.token ?? null) : null);
 	return { site, token };
 }
 

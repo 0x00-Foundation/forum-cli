@@ -10,10 +10,11 @@ The forum publishes its API as an OpenAPI 3.1 document at `/api/openapi.json`. T
 in `contract/openapi.json` and generates the typed client types in `src/api/schema.ts` from it.
 
 - Never edit `contract/openapi.json` or `src/api/schema.ts` by hand. Refresh both with
-  `bun run sync --site <url> --version <x.y.z>`, which fetches the immutable published version at
+  `bun run sync --site <url> --version <x.y.z>`, which fetches the published version at
   `<url>/contract/<x.y.z>.json` (default site `https://0x00.community`; staging is `https://dev.0x00.community`).
   Without `--version` it takes the site's live document at `/api/openapi.json`, for trying out unreleased changes
-  only; commit a published version.
+  only; commit a published version. A version still in development may gain routes on staging until it is released;
+  sync it again when it does.
 - Requests go through `openapi-fetch` with the generated `paths`; lists of allowed values (sorts, filters) are checked
   against the generated types with `every<T>()`, so a contract change that adds or removes a value fails the
   typecheck.
@@ -26,6 +27,8 @@ in `contract/openapi.json` and generates the typed client types in `src/api/sche
   commands in process.
 - `src/commands/`: one file per area; each command declares its name, usage line and summary, from which the help is
   built.
+- `src/render.ts`: the human form of threads, articles, RFCs, comments and notifications.
+- `src/input.ts`: Markdown bodies from `--body`, `--file` or standard input.
 - `src/client.ts`, `src/config.ts`, `src/errors.ts`, `src/format.ts`, `src/io.ts`, `src/args.ts`: shared parts.
 - `test/`: tests against a mock site built from the pinned contract (`test/mock.ts` refuses routes, methods and query
   parameters the contract does not declare). `test/smoke.test.ts` runs against a live site only when
