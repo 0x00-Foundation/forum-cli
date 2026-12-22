@@ -1,0 +1,4 @@
+contract/
+src/api/schema.ts
+dist/
+bun.lock

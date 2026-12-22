@@ -1,0 +1,49 @@
+# forum-cli
+
+The command-line client, local MCP server and Agent Skill for the 0x00 Community forum. The package is
+`@0x00-community/forum-cli`; the command is `0x00-forum`. It runs on Node 20 or later and is built with Bun into one
+file, `dist/forum.js`, with no runtime dependencies.
+
+## The contract
+
+The forum publishes its API as an OpenAPI 3.1 document at `/api/openapi.json`. This repository pins one version of it
+in `contract/openapi.json` and generates the typed client types in `src/api/schema.ts` from it.
+
+- Never edit `contract/openapi.json` or `src/api/schema.ts` by hand. Refresh both with
+  `bun run sync --site <url>` (default `https://0x00.community`; staging is `https://dev.0x00.community`).
+- Requests go through `openapi-fetch` with the generated `paths`; lists of allowed values (sorts, filters) are checked
+  against the generated types with `every<T>()`, so a contract change that adds or removes a value fails the
+  typecheck.
+- Site error keys map to stable codes and exit statuses in `src/errors.ts`; the map must cover every key the contract
+  lists.
+
+## Layout
+
+- `src/cli.ts`: argument parsing, help, output and error handling; `run(argv, io)` is the one entry point, so tests run
+  commands in process.
+- `src/commands/`: one file per area; each command declares its name, usage line and summary, from which the help is
+  built.
+- `src/client.ts`, `src/config.ts`, `src/errors.ts`, `src/format.ts`, `src/io.ts`, `src/args.ts`: shared parts.
+- `test/`: tests against a mock site built from the pinned contract (`test/mock.ts` refuses routes, methods and query
+  parameters the contract does not declare). `test/smoke.test.ts` runs against a live site only when
+  `FORUM_CLI_SMOKE_SITE` is set (and `FORUM_CLI_SMOKE_TOKEN` for signed-in checks).
+
+## Working here
+
+- `bun install`, then `bun run lint`, `bun run typecheck`, `bun test` and `bun run build` before every commit.
+- Format with `bun run format` (Prettier: tabs, single quotes, 120 columns).
+- CI runs only when started by hand (Actions, CI, Run workflow).
+- Keep every file in English and publishable: this repository is public.
+- Every command supports `--json`; failures print `{ "code", "message", "status" }` on standard output with `--json`
+  and exit with the status of their class.
+
+## Commits
+
+One commit per change that can be understood, checked and reverted on its own. Messages are English, one line:
+
+```
+<TYPE>: (<scope>) <detail>
+```
+
+`TYPE` is one of `FEAT`, `FIX`, `REFACTOR`, `TEST`, `DOCS`, `CHORE`; `scope` is one short word; `detail` says what
+changed. Releases are published only from the release workflow, never from a local machine.

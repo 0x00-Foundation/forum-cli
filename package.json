@@ -1,0 +1,49 @@
+{
+	"name": "@0x00-community/forum-cli",
+	"version": "0.1.1",
+	"description": "Command-line client and MCP server for the 0x00 Community forum (0x00.community/forum)",
+	"type": "module",
+	"homepage": "https://github.com/0x00-Foundation/forum-cli#readme",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/0x00-Foundation/forum-cli.git"
+	},
+	"bugs": "https://github.com/0x00-Foundation/forum-cli/issues",
+	"keywords": [
+		"0x00",
+		"forum",
+		"cli",
+		"mcp"
+	],
+	"bin": {
+		"0x00-forum": "dist/forum.js"
+	},
+	"files": [
+		"dist",
+		"README.md",
+		"CHANGELOG.md"
+	],
+	"engines": {
+		"node": ">=20"
+	},
+	"publishConfig": {
+		"access": "public"
+	},
+	"scripts": {
+		"build": "bun build ./src/main.ts --target=node --outfile dist/forum.js --minify",
+		"sync": "bun scripts/sync.ts",
+		"typecheck": "tsc --noEmit",
+		"test": "bun test",
+		"format": "prettier --write .",
+		"lint": "prettier --check .",
+		"prepublishOnly": "bun run build"
+	},
+	"devDependencies": {
+		"@types/bun": "^1.5.0",
+		"@types/node": "^20.19.0",
+		"openapi-fetch": "0.17.0",
+		"openapi-typescript": "7.13.0",
+		"prettier": "3",
+		"typescript": "5.9.3"
+	}
+}
