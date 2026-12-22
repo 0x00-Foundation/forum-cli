@@ -27,8 +27,11 @@ describe('SKILL.md', () => {
 
 	test.each(['SKILL.md', 'README.md'])('%s names only commands the CLI has', (file) => {
 		const names = new Set(COMMANDS.map((c) => c.name));
-		const used = [...read(file).matchAll(/0x00-forum ([a-z][a-z-]*)/g)].map((m) => m[1]!);
-		expect(used.filter((n) => !names.has(n))).toEqual([]);
+		const groups = new Set(COMMANDS.filter((c) => c.scope).map((c) => c.name.split(' ')[0]!));
+		const used = [...read(file).matchAll(/0x00-forum ([a-z][a-z-]*)(?: ([a-z][a-z-]*))?/g)].map(([, a, b]) =>
+			groups.has(a!) && b ? `${a} ${b}` : a!,
+		);
+		expect(used.filter((n) => !names.has(n) && !groups.has(n))).toEqual([]);
 	});
 
 	test('lists every MCP tool, and no others', async () => {

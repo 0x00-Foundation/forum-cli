@@ -49,6 +49,27 @@ sign them out.
 
 Bodies are Markdown from `--body`, from `--file <path>` (`-` is standard input), or piped in.
 
+## Moderate and administer
+
+Moderators and administrators can give a token the staff scopes `moderate` and `admin`. The site checks that you
+hold the role, the token expires 7 days after it is created however much it is used, and it only ever does what your
+role allows at that moment.
+
+```sh
+0x00-forum login --scope read,moderate       # or read,moderate,admin
+0x00-forum whoami                            # shows the staff scopes and when the token expires
+0x00-forum moderate article-lock 14
+0x00-forum moderate rfc-status 6 accepted --note "Agreed in the call"
+0x00-forum admin board-edit tech --description "Runtimes, compilers and tools"
+0x00-forum admin access --board tech
+```
+
+`0x00-forum moderate` covers topics, article locks, features and pins, RFC decisions, ticket updates and restoring a
+revision; `0x00-forum admin` covers boards and projects, announcements, groups, their members and policy bindings.
+Thread moderation stays `0x00-forum mod`. These commands are listed in `--help` only when the saved token carries
+their scope; without it they answer `MISSING_SCOPE` (exit status 4). With `FORUM_CLI_TOKEN`, the CLI learns the
+token's staff scopes from the API document the site serves to it.
+
 ## Agents
 
 `0x00-forum mcp` is a local MCP server on standard input and output. It offers read tools (`search`, `read_thread`,

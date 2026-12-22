@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.2.1 (Unreleased)
+
+Pins contract 0.2.1.
+
+### Added
+
+- Staff commands for the operations the contract tags `staff`: `0x00-forum moderate` (topics, article lock, feature
+  and pin, RFC status, ticket updates, revision restore) and `0x00-forum admin` (boards and projects, announcements,
+  groups, members and policy bindings). They are listed and run only when the token carries the `moderate` or
+  `admin` scope; otherwise they fail with `MISSING_SCOPE`.
+- `0x00-forum login --scope` accepts `moderate` and `admin`; the saved token remembers its staff scopes and its fixed
+  7-day expiry, and `whoami` shows them.
+
+### Changed
+
+- `login` without `--scope` asks for the member scopes only.
+- `whoami --json` adds `token.staff` and `token.expires_at`.
+
 ## 0.2.0
 
 The CLI now lives in its own repository and is generated from the forum's published OpenAPI contract, version 0.2.0.

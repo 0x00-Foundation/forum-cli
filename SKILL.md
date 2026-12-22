@@ -55,6 +55,15 @@ lacks a scope), 5 not found, 6 invalid input, 7 conflict, 8 `RATE_LIMITED` (wait
 Bodies are Markdown from `--body "<text>"`, `--file <path>`, or standard input (`--file -`). `0x00-forum --help` lists
 every command; `0x00-forum api <METHOD> <path> [--data json]` calls any endpoint.
 
+## Staff commands
+
+When the user is a moderator or administrator and asks for moderation or administration, sign in with the staff scope
+the task needs: `0x00-forum login --scope read,moderate` (or `admin`). Staff tokens last 7 days and never do more
+than the user's role allows. `0x00-forum --help` then lists the `0x00-forum moderate` commands (topics, article
+lock, feature and pin, RFC status, ticket updates, revision restore) or the `0x00-forum admin` commands (boards,
+projects, announcements, groups, members and bindings). Without the scope they fail with `MISSING_SCOPE`. Confirm
+every staff action with the user before running it, and never change administrator groups or bindings on your own.
+
 ## MCP
 
 ```sh
