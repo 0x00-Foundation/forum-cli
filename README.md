@@ -134,6 +134,16 @@ bun test
 bun run build
 ```
 
+## Releasing
+
+Releases are published to npm only by the Release workflow, through npm trusted publishing: no npm token is stored
+anywhere, and the package gets a provenance attestation. To release:
+
+1. Set `version` in `package.json`, add the version to `CHANGELOG.md`, and commit.
+2. Tag that commit `v<version>` and push the tag.
+3. In Actions, run Release with that tag. It checks that `package.json` has the tag's version, runs lint, typecheck,
+   tests and the build, then runs `npm publish`.
+
 ## License
 
 [MIT](LICENSE)
