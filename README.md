@@ -45,7 +45,7 @@ See [AGENTS.md](AGENTS.md). The API client is generated from the forum's OpenAPI
 
 ```sh
 bun install
-bun run sync --site https://dev.0x00.community   # pin the contract and regenerate src/api/schema.ts
+bun run sync --site https://dev.0x00.community --version 0.2.0   # pin a contract version, regenerate src/api/schema.ts
 bun test
 bun run build
 ```

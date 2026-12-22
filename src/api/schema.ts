@@ -1,4 +1,57 @@
 export type paths = {
+    "/{kind}/{id}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One page of a comment section */
+        get: operations["getByKindByIdComments"];
+        put?: never;
+        /** Comment, or reply to a comment */
+        post: operations["postByKindByIdComments"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/announcements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The site announcements */
+        get: operations["getAnnouncements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/articles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One page of articles */
+        get: operations["getArticles"];
+        put?: never;
+        /** Write an article, published or as a draft */
+        post: operations["postArticles"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/articles/{id}": {
         parameters: {
             query?: never;
@@ -10,6 +63,43 @@ export type paths = {
         get: operations["getArticlesById"];
         put?: never;
         post?: never;
+        /** Delete an article */
+        delete: operations["deleteArticlesById"];
+        options?: never;
+        head?: never;
+        /** Edit an article */
+        patch: operations["patchArticlesById"];
+        trace?: never;
+    };
+    "/articles/{id}/boards/{board}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Publish an article in a board */
+        put: operations["putArticlesByIdBoardsByBoard"];
+        post?: never;
+        /** Take an article out of a board */
+        delete: operations["deleteArticlesByIdBoardsByBoard"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign out of this session */
+        post: operations["postAuthLogout"];
         delete?: never;
         options?: never;
         head?: never;
@@ -25,6 +115,127 @@ export type paths = {
         };
         /** Every board */
         get: operations["getBoards"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/boards/{board}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A board with its projects and topics */
+        get: operations["getBoardsByBoard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/comments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Where a comment is, and its text */
+        get: operations["getCommentsById"];
+        put?: never;
+        post?: never;
+        /** Delete a comment */
+        delete: operations["deleteCommentsById"];
+        options?: never;
+        head?: never;
+        /** Edit a comment */
+        patch: operations["patchCommentsById"];
+        trace?: never;
+    };
+    "/drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The member unpublished articles and draft RFCs */
+        get: operations["getDrafts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The member notifications */
+        get: operations["getNotifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notifications/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark one notification, or all of them, read */
+        post: operations["postNotificationsRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/rfcs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One page of RFCs */
+        get: operations["getRfcs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/rfcs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** An RFC with its history */
+        get: operations["getRfcsById"];
         put?: never;
         post?: never;
         delete?: never;
@@ -50,6 +261,40 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/security/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The member signed-in devices, the CLI included */
+        get: operations["getSecurityDevices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/security/devices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Sign a device out */
+        delete: operations["deleteSecurityDevicesById"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/session": {
         parameters: {
             query?: never;
@@ -59,6 +304,24 @@ export type paths = {
         };
         /** The signed-in member, if any */
         get: operations["getSession"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Choose the member name */
+        patch: operations["patchSession"];
+        trace?: never;
+    };
+    "/suggest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A few results of each kind while typing */
+        get: operations["getSuggest"];
         put?: never;
         post?: never;
         delete?: never;
@@ -77,7 +340,8 @@ export type paths = {
         /** One page of threads */
         get: operations["getThreads"];
         put?: never;
-        post?: never;
+        /** Start a thread */
+        post: operations["postThreads"];
         delete?: never;
         options?: never;
         head?: never;
@@ -95,6 +359,162 @@ export type paths = {
         get: operations["getThreadsById"];
         put?: never;
         post?: never;
+        /** Delete a thread */
+        delete: operations["deleteThreadsById"];
+        options?: never;
+        head?: never;
+        /** Edit a thread */
+        patch: operations["patchThreadsById"];
+        trace?: never;
+    };
+    "/threads/{id}/accepted": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept an answer to a question, or take it back */
+        post: operations["postThreadsByIdAccepted"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/threads/{id}/moderate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pin, lock or delete a thread as a moderator */
+        post: operations["postThreadsByIdModerate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The member tickets, or the queue for staff */
+        get: operations["getTickets"];
+        put?: never;
+        /** Open a support ticket */
+        post: operations["postTickets"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tickets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A ticket with its messages */
+        get: operations["getTicketsById"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tickets/{id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reply to a ticket */
+        post: operations["postTicketsByIdMessages"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/topics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every topic with its counts */
+        get: operations["getTopics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/topics/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A topic with its boards, articles and threads */
+        get: operations["getTopicsBySlug"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload an image; the body is the file */
+        post: operations["postUploads"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A member profile */
+        get: operations["getUsersByName"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -105,6 +525,16 @@ export type paths = {
 export type webhooks = Record<string, never>;
 export type components = {
     schemas: {
+        Announcement: {
+            author: string | null;
+            created_at: number;
+            html: string;
+            id: number;
+            title: string;
+        };
+        Announcements: {
+            rows: components["schemas"]["Announcement"][];
+        };
         Article: {
             article: {
                 author: string | null;
@@ -149,6 +579,32 @@ export type components = {
             signals: components["schemas"]["Signals"];
             watch: ("watching" | "tracking" | "muted") | null;
         };
+        ArticleRow: {
+            author: string | null;
+            author_avatar: string | null;
+            comment_count: number;
+            cover: string | null;
+            created_at: number;
+            featured_at: number | null;
+            id: number;
+            locked: number;
+            pinned?: number;
+            project: string | null;
+            published: number;
+            published_at: number | null;
+            series: string | null;
+            series_id: number | null;
+            series_order: number | null;
+            summary: string;
+            title: string;
+            topics: components["schemas"]["TopicRef"][];
+            updated_at: number;
+            user_id: number;
+        };
+        Articles: {
+            more: boolean;
+            rows: components["schemas"]["ArticleRow"][];
+        };
         Board: {
             article_count: number;
             cover: string | null;
@@ -163,25 +619,167 @@ export type components = {
             space_count: number;
             thread_count: number;
         };
+        BoardPage: {
+            board: {
+                article_count: number;
+                cover: string | null;
+                description: string;
+                id: number;
+                intro: string;
+                intro_html: string;
+                /** @enum {number} */
+                kind: 0 | 2;
+                name: string;
+                owner_policies: string[];
+                position: number;
+                slug: string;
+                space_count: number;
+                thread_count: number;
+            };
+            spaces: components["schemas"]["Space"][];
+            topics: components["schemas"]["TopicRef"][];
+        };
+        CommentLocation: {
+            body: string;
+            page: number;
+            root_id: number;
+            slug: string | null;
+            target_id: number;
+            /** @enum {number} */
+            target_kind: 0 | 1 | 2 | 3;
+            title: string;
+            user_id: number;
+        };
         CommentRights: {
             comment: boolean;
             editAny: boolean;
             maxDepth: number | null;
             moderate: boolean;
         };
+        Comments: {
+            /** @enum {string} */
+            order: "top" | "oldest" | "newest";
+            page: number;
+            rows: components["schemas"]["CommentThread"][];
+            total: number;
+        };
+        CommentThread: {
+            author: string | null;
+            author_avatar: string | null;
+            /** @enum {number} */
+            author_role: 0 | 1 | 2;
+            created_at: number;
+            deleted: number;
+            depth: number;
+            edited_at: number | null;
+            html: string;
+            id: number;
+            maintainer?: boolean;
+            parent_id: number | null;
+            replies: components["schemas"]["RenderedComment"][];
+            reply_count: number;
+            reply_to_name: string | null;
+            root_id: number | null;
+            signals?: components["schemas"]["Signals"];
+            target_id: number;
+            /** @enum {number} */
+            target_kind: 0 | 1 | 2 | 3;
+            user_id: number;
+        };
+        Created: {
+            id: number;
+        };
         Creator: {
             bio: string;
             maintainer: string[];
             website: string | null;
         };
+        Device: {
+            /** @enum {number} */
+            client: 0 | 1;
+            created_at: number;
+            current: number;
+            expires_at: number;
+            id: number;
+            last_used_at: number;
+            user_agent: string | null;
+        };
+        Drafts: {
+            articles: components["schemas"]["ArticleRow"][];
+            rfcs: components["schemas"]["RfcRow"][];
+        };
         Error: {
             /** @enum {string} */
             error: "email" | "captcha" | "tooSoon" | "tooMany" | "sendFailed" | "code" | "banned" | "github" | "githubState" | "githubEmail" | "githubTaken" | "passkey" | "secondFactor" | "secondFactorExpired" | "name" | "nameTaken" | "title" | "body" | "board" | "slug" | "slugTaken" | "spaceName" | "summary" | "url" | "noSuchUser" | "lastOwner" | "locked" | "rate" | "notFound" | "auth" | "forbidden" | "origin" | "network" | "draft" | "image" | "topics" | "articleBody" | "conflict" | "pending" | "policy" | "resource" | "builtin" | "path" | "depth" | "links";
+        };
+        Notice: {
+            actor: string | null;
+            actor_avatar: string | null;
+            comment_id: number | null;
+            count: number;
+            detail: string;
+            id: number;
+            path: string;
+            read: boolean;
+            target_id: number;
+            /** @enum {number} */
+            target_kind: 0 | 1 | 2 | 3 | 5;
+            title: string;
+            /** @enum {string} */
+            type: "reply" | "mention" | "accepted" | "rfc" | "ticket" | "post" | "upvote";
+            updated_at: number;
+        };
+        Notifications: {
+            /** @enum {string} */
+            filter: "all" | "unread" | "mentions";
+            more: boolean;
+            rows: components["schemas"]["Notice"][];
+            unread: number;
+        };
+        Ok: {
+            /** @constant */
+            ok: true;
         };
         OutlineEntry: {
             depth: 2 | 3;
             id: string;
             text: string;
+        };
+        PinnedWork: {
+            id: number;
+            /** @enum {string} */
+            kind: "article" | "series" | "thread";
+            title: string;
+        };
+        Profile: {
+            articles: components["schemas"]["ArticleRow"][];
+            comments: {
+                created_at: number;
+                id: number;
+                target_id: number;
+                /** @enum {number} */
+                target_kind: 0 | 1 | 2 | 3;
+                title: string;
+            }[];
+            creator: components["schemas"]["Creator"];
+            pins: components["schemas"]["PinnedWork"][];
+            projects: {
+                board_slug: string;
+                name: string;
+                slug: string;
+                summary: string;
+            }[];
+            subscribed: boolean;
+            threads: components["schemas"]["ThreadRow"][];
+            user: components["schemas"]["PublicUser"];
+        };
+        PublicUser: {
+            avatar_url: string | null;
+            created_at: number;
+            github_login?: string | null;
+            name: string;
+            /** @enum {number} */
+            role: 0 | 1 | 2;
         };
         RenderedComment: {
             author: string | null;
@@ -204,6 +802,58 @@ export type components = {
             /** @enum {number} */
             target_kind: 0 | 1 | 2 | 3;
             user_id: number;
+        };
+        Rfc: {
+            events: components["schemas"]["RfcEvent"][];
+            rfc: {
+                author: string | null;
+                author_avatar: string | null;
+                body: string;
+                comment_count: number;
+                created_at: number;
+                edited_at: number | null;
+                html: string;
+                id: number;
+                locked: number;
+                project: string | null;
+                /** @enum {string} */
+                status: "draft" | "discussion" | "accepted" | "rejected" | "implemented" | "withdrawn";
+                title: string;
+                updated_at: number;
+                user_id: number;
+                version: number;
+            };
+            rights: components["schemas"]["CommentRights"];
+            signals: components["schemas"]["Signals"];
+            watch: ("watching" | "tracking" | "muted") | null;
+        };
+        RfcEvent: {
+            author: string | null;
+            created_at: number;
+            html?: string;
+            id: number;
+            note: string;
+            /** @enum {string} */
+            previous: "draft" | "discussion" | "accepted" | "rejected" | "implemented" | "withdrawn";
+            /** @enum {string} */
+            status: "draft" | "discussion" | "accepted" | "rejected" | "implemented" | "withdrawn";
+        };
+        RfcRow: {
+            author: string | null;
+            comment_count: number;
+            created_at: number;
+            id: number;
+            project: string | null;
+            /** @enum {string} */
+            status: "draft" | "discussion" | "accepted" | "rejected" | "implemented" | "withdrawn";
+            title: string;
+            updated_at: number;
+            user_id: number;
+            version: number;
+        };
+        Rfcs: {
+            more: boolean;
+            rows: components["schemas"]["RfcRow"][];
         };
         Search: {
             hits: components["schemas"]["SearchHit"][];
@@ -239,6 +889,26 @@ export type components = {
             thanks: number;
             upvoted: boolean;
             upvotes: number;
+        };
+        Space: {
+            board_id: number;
+            created_at: number;
+            homepage: string | null;
+            id: number;
+            name: string;
+            owners: string[];
+            position: number;
+            repo_url: string | null;
+            slug: string;
+            summary: string;
+            thread_count: number;
+        };
+        Suggest: {
+            articles: components["schemas"]["SearchHit"][];
+            members: components["schemas"]["SearchMember"][];
+            pages: components["schemas"]["SearchHit"][];
+            projects: components["schemas"]["SearchHit"][];
+            threads: components["schemas"]["SearchHit"][];
         };
         Thread: {
             accepted: components["schemas"]["RenderedComment"] | null;
@@ -313,6 +983,71 @@ export type components = {
             more: boolean;
             rows: components["schemas"]["ThreadRow"][];
         };
+        Ticket: {
+            assignee: string | null;
+            assignee_id: number | null;
+            author: string | null;
+            body: string;
+            created_at: number;
+            html?: string;
+            id: number;
+            /** @enum {string} */
+            status: "open" | "in_progress" | "waiting" | "resolved" | "closed";
+            title: string;
+            updated_at: number;
+            user_id: number;
+            version: number;
+        };
+        TicketMessage: {
+            author: string | null;
+            body: string;
+            created_at: number;
+            html?: string;
+            id: number;
+            /** @enum {string} */
+            kind: "reply" | "status" | "assignment";
+            previous: string | null;
+        };
+        TicketPage: {
+            agents: {
+                id: number;
+                name: string | null;
+            }[];
+            messages: components["schemas"]["TicketMessage"][];
+            more: boolean;
+            staff: boolean;
+            ticket: components["schemas"]["Ticket"];
+        };
+        Tickets: {
+            more: boolean;
+            rows: components["schemas"]["Ticket"][];
+            staff: boolean;
+        };
+        Topic: {
+            description: string;
+            id: number;
+            name: string;
+            slug: string;
+        };
+        TopicCounts: {
+            article_count: number;
+            board_count: number;
+            description: string;
+            id: number;
+            name: string;
+            slug: string;
+            thread_count: number;
+        };
+        TopicPage: {
+            articles: components["schemas"]["ArticleRow"][];
+            boards: {
+                description: string;
+                name: string;
+                slug: string;
+            }[];
+            threads: components["schemas"]["Threads"];
+            topic: components["schemas"]["Topic"];
+        };
         TopicRef: {
             name: string;
             slug: string;
@@ -320,6 +1055,12 @@ export type components = {
         Unread: {
             count: number;
             first: number | null;
+        };
+        UnreadCount: {
+            unread: number;
+        };
+        Uploaded: {
+            url: string;
         };
         User: {
             avatar_url: string | null;
@@ -344,6 +1085,189 @@ export type components = {
 };
 export type $defs = Record<string, never>;
 export interface operations {
+    getByKindByIdComments: {
+        parameters: {
+            query?: {
+                order?: "top" | "oldest" | "newest";
+                page?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+                kind: "threads" | "articles" | "rfcs" | "blogs";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Comments"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    postByKindByIdComments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                kind: "threads" | "articles" | "rfcs" | "blogs";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    body: string;
+                    draft?: string;
+                    parent?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Created"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getAnnouncements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Announcements"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getArticles: {
+        parameters: {
+            query?: {
+                board?: string;
+                page?: number;
+                sort?: "active" | "new" | "top-week" | "top-month" | "top-all";
+                topic?: string;
+                user?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Articles"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    postArticles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    body: string;
+                    cover?: string;
+                    draft?: string;
+                    project?: string;
+                    published: boolean;
+                    series?: string;
+                    series_order?: number;
+                    summary: string;
+                    title: string;
+                    topics?: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Created"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     getArticlesById: {
         parameters: {
             query?: never;
@@ -375,6 +1299,176 @@ export interface operations {
             };
         };
     };
+    deleteArticlesById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    patchArticlesById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    body: string;
+                    cover?: string;
+                    draft?: string;
+                    project?: string;
+                    published: boolean;
+                    series?: string;
+                    series_order?: number;
+                    summary: string;
+                    title: string;
+                    topics?: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    putArticlesByIdBoardsByBoard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                board: string;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deleteArticlesByIdBoardsByBoard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                board: string;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    postAuthLogout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Session"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     getBoards: {
         parameters: {
             query?: never;
@@ -391,6 +1485,295 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Board"][];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getBoardsByBoard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                board: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BoardPage"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getCommentsById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommentLocation"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deleteCommentsById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    patchCommentsById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    body: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getDrafts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Drafts"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getNotifications: {
+        parameters: {
+            query?: {
+                filter?: "all" | "unread" | "mentions";
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Notifications"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    postNotificationsRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    id: number | null;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnreadCount"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getRfcs: {
+        parameters: {
+            query?: {
+                page?: number;
+                status?: "draft" | "discussion" | "accepted" | "rejected" | "implemented" | "withdrawn";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Rfcs"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getRfcsById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Rfc"];
                 };
             };
             /** @description An error; the status code follows the error key. */
@@ -438,6 +1821,66 @@ export interface operations {
             };
         };
     };
+    getSecurityDevices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Device"][];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deleteSecurityDevicesById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     getSession: {
         parameters: {
             query?: never;
@@ -454,6 +1897,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Session"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    patchSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Session"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getSuggest: {
+        parameters: {
+            query: {
+                lang?: "en" | "zh-CN";
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Suggest"];
                 };
             };
             /** @description An error; the status code follows the error key. */
@@ -503,6 +2013,51 @@ export interface operations {
             };
         };
     };
+    postThreads: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    board: string;
+                    body: string;
+                    draft?: string;
+                    /**
+                     * @default discussion
+                     * @enum {string}
+                     */
+                    kind?: "discussion" | "question" | "showcase";
+                    space?: string;
+                    title: string;
+                    topics?: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Created"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     getThreadsById: {
         parameters: {
             query?: never;
@@ -521,6 +2076,424 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Thread"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deleteThreadsById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    patchThreadsById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    body: string;
+                    /**
+                     * @default discussion
+                     * @enum {string}
+                     */
+                    kind?: "discussion" | "question" | "showcase";
+                    title: string;
+                    topics?: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    postThreadsByIdAccepted: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    comment: number | null;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    postThreadsByIdModerate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    action: "pin" | "unpin" | "lock" | "unlock" | "delete";
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getTickets: {
+        parameters: {
+            query?: {
+                mine?: "1";
+                page?: number;
+                status?: "open" | "in_progress" | "waiting" | "resolved" | "closed";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Tickets"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    postTickets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    body: string;
+                    draft?: string;
+                    title: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Created"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getTicketsById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketPage"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    postTicketsByIdMessages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    body: string;
+                    draft?: string;
+                    version: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getTopics: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopicCounts"][];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getTopicsBySlug: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopicPage"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    postUploads: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "image/avif": string;
+                "image/gif": string;
+                "image/jpeg": string;
+                "image/png": string;
+                "image/webp": string;
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Uploaded"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getUsersByName: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Profile"];
                 };
             };
             /** @description An error; the status code follows the error key. */

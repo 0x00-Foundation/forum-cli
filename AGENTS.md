@@ -10,7 +10,10 @@ The forum publishes its API as an OpenAPI 3.1 document at `/api/openapi.json`. T
 in `contract/openapi.json` and generates the typed client types in `src/api/schema.ts` from it.
 
 - Never edit `contract/openapi.json` or `src/api/schema.ts` by hand. Refresh both with
-  `bun run sync --site <url>` (default `https://0x00.community`; staging is `https://dev.0x00.community`).
+  `bun run sync --site <url> --version <x.y.z>`, which fetches the immutable published version at
+  `<url>/contract/<x.y.z>.json` (default site `https://0x00.community`; staging is `https://dev.0x00.community`).
+  Without `--version` it takes the site's live document at `/api/openapi.json`, for trying out unreleased changes
+  only; commit a published version.
 - Requests go through `openapi-fetch` with the generated `paths`; lists of allowed values (sorts, filters) are checked
   against the generated types with `every<T>()`, so a contract change that adds or removes a value fails the
   typecheck.
