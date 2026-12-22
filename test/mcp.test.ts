@@ -56,7 +56,7 @@ describe('read tools', () => {
 		const r = await use('search', { query: 'gc', type: 'threads' });
 		expect(r.value()).toEqual(f.search);
 		expect(Object.fromEntries(site.seen[0]!.query)).toEqual({ q: 'gc', type: 'threads' });
-		expect(site.seen[0]!.headers.get('x-forum-client')).toBe('mcp');
+		expect(site.seen[0]!.headers.get('x-forum-client')).toBe('mcp 0x00-forum/0.2.0');
 		expect(site.seen[0]!.headers.get('authorization')).toBe('Bearer tok');
 	});
 

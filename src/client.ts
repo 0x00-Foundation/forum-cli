@@ -16,7 +16,7 @@ export type Api = ReturnType<typeof connect>;
 
 const headers = (c: Connection): Record<string, string> => ({
 	'user-agent': `0x00-forum/${c.version}`,
-	'x-forum-client': c.kind,
+	'x-forum-client': `${c.kind} 0x00-forum/${c.version}`,
 	...(c.token ? { authorization: `Bearer ${c.token}` } : {}),
 });
 

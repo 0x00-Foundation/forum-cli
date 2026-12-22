@@ -26,7 +26,7 @@ describe('threads', () => {
 		const site = mockSite({ 'GET /threads': () => threads });
 		await cli(['threads'], site, { env: { FORUM_CLI_TOKEN: '0x00_secret' } });
 		const headers = site.seen[0]!.headers;
-		expect(headers.get('x-forum-client')).toBe('cli');
+		expect(headers.get('x-forum-client')).toMatch(/^cli 0x00-forum\/\d+\.\d+\.\d+$/);
 		expect(headers.get('authorization')).toBe('Bearer 0x00_secret');
 		expect(headers.get('user-agent')).toMatch(/^0x00-forum\//);
 	});
