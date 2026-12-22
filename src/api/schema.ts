@@ -140,6 +140,74 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/cli/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve a device sign-in; needs a recent sign-in */
+        post: operations["postCliApprove"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cli/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start a device sign-in that asks for scopes (all by default) */
+        post: operations["postCliLogin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cli/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The client and scopes of a waiting device sign-in */
+        post: operations["postCliRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cli/token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Trade an approved device code for an access token */
+        post: operations["postCliToken"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/comments/{id}": {
         parameters: {
             query?: never;
@@ -453,6 +521,41 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/tokens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your live access tokens */
+        get: operations["getTokens"];
+        put?: never;
+        /** Create an access token, shown once; needs a recent sign-in */
+        post: operations["postTokens"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tokens/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke one of your access tokens */
+        delete: operations["deleteTokensById"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/topics": {
         parameters: {
             query?: never;
@@ -525,6 +628,16 @@ export type paths = {
 export type webhooks = Record<string, never>;
 export type components = {
     schemas: {
+        AccessToken: {
+            client: string;
+            created_at: number;
+            expires_at: number;
+            fixed_expiry: boolean;
+            id: number;
+            last_used_at: number;
+            name: string;
+            scopes: ("read" | "post" | "comment" | "upload" | "notifications")[];
+        };
         Announcement: {
             author: string | null;
             created_at: number;
@@ -639,6 +752,23 @@ export type components = {
             spaces: components["schemas"]["Space"][];
             topics: components["schemas"]["TopicRef"][];
         };
+        CliLogin: {
+            device_code: string;
+            expires_in: number;
+            interval: number;
+            user_code: string;
+            verify_url: string;
+        };
+        CliRequest: {
+            client: string;
+            scopes: ("read" | "post" | "comment" | "upload" | "notifications")[];
+        };
+        CliToken: {
+            githubEnabled: boolean;
+            token: string;
+            turnstileSiteKey: string;
+            user: components["schemas"]["User"] | null;
+        };
         CommentLocation: {
             body: string;
             page: number;
@@ -710,7 +840,11 @@ export type components = {
         };
         Error: {
             /** @enum {string} */
-            error: "email" | "captcha" | "tooSoon" | "tooMany" | "sendFailed" | "code" | "banned" | "github" | "githubState" | "githubEmail" | "githubTaken" | "passkey" | "secondFactor" | "secondFactorExpired" | "name" | "nameTaken" | "title" | "body" | "board" | "slug" | "slugTaken" | "spaceName" | "summary" | "url" | "noSuchUser" | "lastOwner" | "locked" | "rate" | "notFound" | "auth" | "forbidden" | "origin" | "network" | "draft" | "image" | "topics" | "articleBody" | "conflict" | "pending" | "policy" | "resource" | "builtin" | "path" | "depth" | "links";
+            error: "email" | "captcha" | "tooSoon" | "tooMany" | "sendFailed" | "code" | "banned" | "github" | "githubState" | "githubEmail" | "githubTaken" | "passkey" | "secondFactor" | "secondFactorExpired" | "name" | "nameTaken" | "title" | "body" | "board" | "slug" | "slugTaken" | "spaceName" | "summary" | "url" | "noSuchUser" | "lastOwner" | "locked" | "rate" | "notFound" | "auth" | "forbidden" | "origin" | "network" | "draft" | "image" | "topics" | "articleBody" | "conflict" | "pending" | "policy" | "resource" | "builtin" | "path" | "depth" | "links" | "tokenName" | "scopes" | "expiry" | "scope" | "reauth";
+        };
+        NewAccessToken: {
+            item: components["schemas"]["AccessToken"];
+            token: string;
         };
         Notice: {
             actor: string | null;
@@ -1516,6 +1650,147 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BoardPage"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    postCliApprove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    code: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    postCliLogin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    client?: string;
+                    scopes?: ("read" | "post" | "comment" | "upload" | "notifications")[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CliLogin"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    postCliRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    code: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CliRequest"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    postCliToken: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    device_code: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CliToken"];
                 };
             };
             /** @description An error; the status code follows the error key. */
@@ -2358,6 +2633,103 @@ export interface operations {
                 };
             };
         };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getTokens: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessToken"][];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    postTokens: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    expires_in_days?: number;
+                    name: string;
+                    scopes: ("read" | "post" | "comment" | "upload" | "notifications")[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewAccessToken"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deleteTokensById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description OK */
             200: {

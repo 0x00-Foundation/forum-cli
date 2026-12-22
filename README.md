@@ -15,8 +15,8 @@ npm i -g @0x00-community/forum-cli    # Node 20 or later
 
 ## Sign in
 
-Reading needs no account. To write, create a personal access token in the forum (Settings, Tokens) and give it to the
-CLI, which checks it with the site and saves it:
+Reading needs no account. To write, create a personal access token in the forum (Settings, Access tokens) and give
+it to the CLI, which checks it with the site and saves it:
 
 ```sh
 0x00-forum auth token <token>         # or, keeping it out of the shell history: echo "$TOKEN" | 0x00-forum auth token
@@ -91,8 +91,8 @@ instead of a message on standard error; `code` is stable and `status` is the HTT
 | 0           | success        |                                                   |
 | 1           | internal       | `INTERNAL`, `SITE_ERROR`                          |
 | 2           | usage          | `USAGE`                                           |
-| 3           | authentication | `AUTH_REQUIRED`                                   |
-| 4           | permission     | `FORBIDDEN`, `LOCKED`, `BANNED`                   |
+| 3           | authentication | `AUTH_REQUIRED`, `REAUTH`                         |
+| 4           | permission     | `FORBIDDEN`, `MISSING_SCOPE`, `LOCKED`, `BANNED`  |
 | 5           | not found      | `NOT_FOUND`, `NO_SUCH_USER`                       |
 | 6           | invalid input  | `INVALID_TITLE`, `INVALID_BODY`, `TOO_MANY_LINKS` |
 | 7           | conflict       | `CONFLICT`, `NAME_TAKEN`                          |

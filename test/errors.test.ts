@@ -8,6 +8,7 @@ describe('errors', () => {
 	test.each([
 		[401, 'auth', 'AUTH_REQUIRED', EXIT_STATUS.auth],
 		[403, 'forbidden', 'FORBIDDEN', EXIT_STATUS.forbidden],
+		[403, 'scope', 'MISSING_SCOPE', EXIT_STATUS.forbidden],
 		[404, 'notFound', 'NOT_FOUND', EXIT_STATUS.not_found],
 		[429, 'rate', 'RATE_LIMITED', EXIT_STATUS.rate],
 		[400, 'title', 'INVALID_TITLE', EXIT_STATUS.invalid],

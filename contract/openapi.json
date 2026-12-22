@@ -183,12 +183,119 @@
 							"builtin",
 							"path",
 							"depth",
-							"links"
+							"links",
+							"tokenName",
+							"scopes",
+							"expiry",
+							"scope",
+							"reauth"
 						]
 					}
 				},
 				"required": [
 					"error"
+				],
+				"additionalProperties": false
+			},
+			"CliLogin": {
+				"type": "object",
+				"properties": {
+					"device_code": {
+						"type": "string"
+					},
+					"user_code": {
+						"type": "string"
+					},
+					"verify_url": {
+						"type": "string"
+					},
+					"expires_in": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"interval": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					}
+				},
+				"required": [
+					"device_code",
+					"user_code",
+					"verify_url",
+					"expires_in",
+					"interval"
+				],
+				"additionalProperties": false
+			},
+			"CliRequest": {
+				"type": "object",
+				"properties": {
+					"client": {
+						"type": "string"
+					},
+					"scopes": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"enum": [
+								"read",
+								"post",
+								"comment",
+								"upload",
+								"notifications"
+							]
+						}
+					}
+				},
+				"required": [
+					"client",
+					"scopes"
+				],
+				"additionalProperties": false
+			},
+			"Ok": {
+				"type": "object",
+				"properties": {
+					"ok": {
+						"type": "boolean",
+						"const": true
+					}
+				},
+				"required": [
+					"ok"
+				],
+				"additionalProperties": false
+			},
+			"CliToken": {
+				"type": "object",
+				"properties": {
+					"user": {
+						"anyOf": [
+							{
+								"$ref": "#/components/schemas/User"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"turnstileSiteKey": {
+						"type": "string"
+					},
+					"githubEnabled": {
+						"type": "boolean"
+					},
+					"token": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"user",
+					"turnstileSiteKey",
+					"githubEnabled",
+					"token"
 				],
 				"additionalProperties": false
 			},
@@ -245,16 +352,77 @@
 				],
 				"additionalProperties": false
 			},
-			"Ok": {
+			"AccessToken": {
 				"type": "object",
 				"properties": {
-					"ok": {
-						"type": "boolean",
-						"const": true
+					"id": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"name": {
+						"type": "string"
+					},
+					"scopes": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"enum": [
+								"read",
+								"post",
+								"comment",
+								"upload",
+								"notifications"
+							]
+						}
+					},
+					"client": {
+						"type": "string"
+					},
+					"created_at": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"last_used_at": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"expires_at": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"fixed_expiry": {
+						"type": "boolean"
 					}
 				},
 				"required": [
-					"ok"
+					"id",
+					"name",
+					"scopes",
+					"client",
+					"created_at",
+					"last_used_at",
+					"expires_at",
+					"fixed_expiry"
+				],
+				"additionalProperties": false
+			},
+			"NewAccessToken": {
+				"type": "object",
+				"properties": {
+					"token": {
+						"type": "string"
+					},
+					"item": {
+						"$ref": "#/components/schemas/AccessToken"
+					}
+				},
+				"required": [
+					"token",
+					"item"
 				],
 				"additionalProperties": false
 			},
@@ -3277,6 +3445,221 @@
 				}
 			}
 		},
+		"/cli/login": {
+			"post": {
+				"operationId": "postCliLogin",
+				"summary": "Start a device sign-in that asks for scopes (all by default)",
+				"tags": [
+					"account"
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"scopes": {
+										"minItems": 1,
+										"type": "array",
+										"items": {
+											"type": "string",
+											"enum": [
+												"read",
+												"post",
+												"comment",
+												"upload",
+												"notifications"
+											]
+										}
+									},
+									"client": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 60
+									}
+								}
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/CliLogin"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/cli/request": {
+			"post": {
+				"operationId": "postCliRequest",
+				"summary": "The client and scopes of a waiting device sign-in",
+				"tags": [
+					"account"
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "string"
+									}
+								},
+								"required": [
+									"code"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/CliRequest"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/cli/approve": {
+			"post": {
+				"operationId": "postCliApprove",
+				"summary": "Approve a device sign-in; needs a recent sign-in",
+				"tags": [
+					"account"
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "string"
+									}
+								},
+								"required": [
+									"code"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Ok"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/cli/token": {
+			"post": {
+				"operationId": "postCliToken",
+				"summary": "Trade an approved device code for an access token",
+				"tags": [
+					"account"
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"device_code": {
+										"type": "string",
+										"minLength": 16,
+										"maxLength": 100
+									}
+								},
+								"required": [
+									"device_code"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/CliToken"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
 		"/security/devices": {
 			"get": {
 				"operationId": "getSecurityDevices",
@@ -3318,6 +3701,152 @@
 				"summary": "Sign a device out",
 				"tags": [
 					"account"
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "integer"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Ok"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/tokens": {
+			"get": {
+				"operationId": "getTokens",
+				"summary": "Your live access tokens",
+				"tags": [
+					"tokens"
+				],
+				"parameters": [],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "array",
+									"items": {
+										"$ref": "#/components/schemas/AccessToken"
+									}
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			},
+			"post": {
+				"operationId": "postTokens",
+				"summary": "Create an access token, shown once; needs a recent sign-in",
+				"tags": [
+					"tokens"
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"name": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 60
+									},
+									"scopes": {
+										"minItems": 1,
+										"type": "array",
+										"items": {
+											"type": "string",
+											"enum": [
+												"read",
+												"post",
+												"comment",
+												"upload",
+												"notifications"
+											]
+										}
+									},
+									"expires_in_days": {
+										"type": "integer",
+										"minimum": 1,
+										"maximum": 366
+									}
+								},
+								"required": [
+									"name",
+									"scopes"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/NewAccessToken"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/tokens/{id}": {
+			"delete": {
+				"operationId": "deleteTokensById",
+				"summary": "Revoke one of your access tokens",
+				"tags": [
+					"tokens"
 				],
 				"parameters": [
 					{

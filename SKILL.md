@@ -19,7 +19,7 @@ Without installing: `npx -y @0x00-community/forum-cli <command>`.
 ## Sign in
 
 Reading needs no account. Writing needs a personal access token that the user creates in the forum's settings
-(Settings, Tokens). Ask for the narrowest scopes the task needs.
+(Settings, Access tokens). Ask for the narrowest scopes the task needs.
 
 ```sh
 echo "$TOKEN" | 0x00-forum auth token     # checks the token, then saves it
@@ -31,8 +31,8 @@ echo "$TOKEN" | 0x00-forum auth token     # checks the token, then saves it
 ## Commands
 
 Add `--json` to every command you parse. A failure then prints `{ "code", "message", "status" }` on standard output and
-exits with a status per class: 2 usage, 3 `AUTH_REQUIRED` (sign in), 4 `FORBIDDEN` (also a token without the scope), 5
-not found, 6 invalid input, 7 conflict, 8 `RATE_LIMITED` (wait, then retry once), 9 network.
+exits with a status per class: 2 usage, 3 `AUTH_REQUIRED` (sign in), 4 `FORBIDDEN` or `MISSING_SCOPE` (the token
+lacks a scope), 5 not found, 6 invalid input, 7 conflict, 8 `RATE_LIMITED` (wait, then retry once), 9 network.
 
 | Task                     | Command                                                                           |
 | ------------------------ | --------------------------------------------------------------------------------- |
