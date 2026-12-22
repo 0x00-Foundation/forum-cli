@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.1 (Unreleased)
+## 0.2.1 (2026-12-22)
 
 Pins contract 0.2.1.
 

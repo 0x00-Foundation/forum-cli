@@ -1,6 +1,6 @@
 {
 	"name": "@0x00-community/forum-cli",
-	"version": "0.2.0",
+	"version": "0.2.1",
 	"description": "Command-line client and MCP server for the 0x00 Community forum (0x00.community/forum)",
 	"license": "MIT",
 	"type": "module",
