@@ -4,14 +4,13 @@ import { call, connect } from '../client';
 import type { Command, Context } from '../cli';
 import { envToken, forget, save } from '../config';
 import { CliError, siteError, usage } from '../errors';
-import { date, type Style } from '../format';
+import { date } from '../format';
 import { TOKEN_SCOPES } from '../forum';
 import { list } from '../input';
 import type { Io } from '../io';
 import { articleLine, more, noticeLine, rfcLine } from '../render';
 
 type NoticeQuery = NonNullable<operations['getNotifications']['parameters']['query']>;
-type Device = components['schemas']['Device'];
 type Api = Context['api'];
 type Started = components['schemas']['CliLogin'];
 
@@ -41,13 +40,6 @@ async function approved(api: Api, io: Io, { device_code, expires_in, interval }:
 		}
 	}
 	throw new CliError('LOGIN_EXPIRED', 'auth', 'The code expired before it was approved; run `0x00-forum login` again.');
-}
-
-function deviceLine(s: Style, d: Device): string {
-	const what = d.client === 1 ? 'command line' : 'browser';
-	const agent = d.user_agent ? ` ${s.dim(d.user_agent)}` : '';
-	const when = `signed in ${date(d.created_at)} · last used ${date(d.last_used_at)} · expires ${date(d.expires_at)}`;
-	return `${s.accent(String(d.id).padEnd(6))} ${s.bold(what)}${d.current ? s.warn(' (this one)') : ''}${agent}\n       ${s.dim(when)}`;
 }
 
 export const accountCommands: Command[] = [
@@ -128,29 +120,6 @@ export const accountCommands: Command[] = [
 		run: async ({ api, args, s, print }) => {
 			const r = await call(api.PATCH('/session', { body: { name: required(args[0], 'name') } }));
 			print(r, ({ user }) => [`You are now ${s.bold(user?.name ?? '')}.`]);
-		},
-	},
-	{
-		name: 'devices',
-		group: 'Account',
-		usage: '',
-		summary: 'Signed-in browsers and terminals',
-		run: async ({ api, s, print }) => {
-			const rows = await call(api.GET('/security/devices'));
-			print(rows, (list) => list.map((d) => deviceLine(s, d)));
-		},
-	},
-	{
-		name: 'signout-device',
-		group: 'Account',
-		usage: '<id>',
-		summary: 'Sign one of them out',
-		run: async ({ api, args, io, print }) => {
-			const n = id(args[0]);
-			const current = (await call(api.GET('/security/devices'))).find((d) => d.current)?.id === n;
-			const r = await call(api.DELETE('/security/devices/{id}', { params: { path: { id: n } } }));
-			if (current && !envToken(io.env)) forget(io.env);
-			print({ ...r, current }, () => [current ? 'Signed out this terminal.' : `Signed out device ${n}.`]);
 		},
 	},
 	{

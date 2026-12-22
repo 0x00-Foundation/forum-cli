@@ -65,23 +65,6 @@ describe('account', () => {
 		expect(r.json()).toEqual(f.session());
 	});
 
-	test('devices lists them and marks this one', async () => {
-		const r = await cli(['devices'], mockSite({ 'GET /security/devices': () => [f.device(1, 1), f.device(2, 0)] }));
-		expect(r.stdout).toContain('command line (this one)');
-	});
-
-	test('signing out this terminal forgets the saved token', async () => {
-		const site = mockSite({
-			'GET /security/devices': () => [f.device(1, 1)],
-			'DELETE /security/devices/{id}': () => f.ok,
-		});
-		const env = home();
-		save(env, { site: 'https://forum.test', token: 'saved' });
-		const r = await cli(['signout-device', '1', '--json'], site, { env });
-		expect(r.json()).toEqual({ ok: true, current: true });
-		expect(existsSync(configPath(env))).toBe(false);
-	});
-
 	test('notifications pass the filter and print absolute links', async () => {
 		const site = mockSite({ 'GET /notifications': () => f.notifications });
 		const r = await cli(['notifications', '--filter', 'unread'], site);

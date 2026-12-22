@@ -68,16 +68,6 @@ export const session = (u: S['User'] | null = user): S['Session'] => ({
 	githubEnabled: true,
 });
 
-export const device = (id: number, current: number): S['Device'] => ({
-	id,
-	client: 1,
-	user_agent: '0x00-forum/0.2.0',
-	created_at: T0,
-	last_used_at: T0,
-	expires_at: T0 + 2_592_000,
-	current,
-});
-
 export const board: S['Board'] = {
 	id: 1,
 	slug: 'tech',

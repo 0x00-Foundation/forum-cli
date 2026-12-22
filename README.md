@@ -35,6 +35,8 @@ scope for that) and saves it:
 
 A token from `login` expires after 30 days without use. `0x00-forum logout` revokes the token on the site and
 forgets it here. For one process, `FORUM_CLI_TOKEN=<token>` overrides the saved token, for example in CI.
+Signed-in browsers and their sessions are managed in the forum, under Settings → Security; tokens cannot list or
+sign them out.
 
 ## Write
 

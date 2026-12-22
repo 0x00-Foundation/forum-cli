@@ -11,7 +11,7 @@ The CLI now lives in its own repository and is generated from the forum's publis
   token.
 - Writing: `post`, `edit-thread`, `delete-thread`, `mod`, `accept`, `write` (publishes; `--draft` saves a draft),
   `edit-article`, `delete-article`, `publish`, `unpublish`, `comment`, `edit-comment`, `delete-comment` and `upload`.
-- Account and support: `whoami`, `rename`, `devices`, `signout-device`, `notifications`, `mark-read`, `drafts`,
+- Account and support: `whoami`, `rename`, `notifications`, `mark-read`, `drafts`,
   `tickets`, `ticket`, `ticket-new` and `ticket-reply`; `api` calls any endpoint.
 - `0x00-forum mcp`, a local MCP server on standard input and output: read tools by default, write tools with
   `--allow-writes` or `FORUM_CLI_MCP_WRITES=1`.

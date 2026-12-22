@@ -7,7 +7,7 @@ const env = { FORUM_CLI_SITE: site ?? '', ...(token ? { FORUM_CLI_TOKEN: token }
 const live = { fetch: (request: Request) => fetch(request) };
 
 const reads = [['threads'], ['search', 'forum'], ['boards'], ['topics'], ['articles'], ['rfcs'], ['announcements']];
-const signedIn = [['whoami'], ['notifications'], ['drafts'], ['devices'], ['tickets']];
+const signedIn = [['whoami'], ['notifications'], ['drafts'], ['tickets']];
 
 describe.skipIf(!site)('smoke against a live site ($FORUM_CLI_SMOKE_SITE)', () => {
 	test.each(reads)('%s', async (...argv) => {
