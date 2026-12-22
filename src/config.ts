@@ -1,6 +1,7 @@
 import { chmodSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
+import type { StaffScope } from './forum';
 
 export const DEFAULT_SITE = 'https://0x00.community';
 
@@ -9,11 +10,14 @@ export type Env = Record<string, string | undefined>;
 export interface Saved {
 	site: string;
 	token: string;
+	staff?: StaffScope[];
+	expires_at?: number | null;
 }
 
 export interface Credentials {
 	site: string;
 	token: string | null;
+	saved: Partial<Saved> | null;
 }
 
 export const configPath = (env: Env) =>
@@ -21,8 +25,8 @@ export const configPath = (env: Env) =>
 
 function read(env: Env): Partial<Saved> {
 	try {
-		const raw = JSON.parse(readFileSync(configPath(env), 'utf8')) as Partial<Saved> & { host?: string };
-		return { site: raw.site ?? raw.host, token: raw.token };
+		const { host, ...raw } = JSON.parse(readFileSync(configPath(env), 'utf8')) as Partial<Saved> & { host?: string };
+		return { ...raw, site: raw.site ?? host };
 	} catch {
 		return {};
 	}
@@ -33,8 +37,8 @@ export const envToken = (env: Env) => env.FORUM_CLI_TOKEN || env.FORUM_TOKEN || 
 export function credentials(env: Env, siteFlag?: string): Credentials {
 	const saved = read(env);
 	const site = (siteFlag || env.FORUM_CLI_SITE || env.FORUM_HOST || saved.site || DEFAULT_SITE).replace(/\/+$/, '');
-	const token = envToken(env) ?? (saved.site === site ? (saved.token ?? null) : null);
-	return { site, token };
+	const own = !envToken(env) && saved.site === site && !!saved.token;
+	return { site, token: envToken(env) ?? (own ? saved.token! : null), saved: own ? saved : null };
 }
 
 export function save(env: Env, saved: Saved) {

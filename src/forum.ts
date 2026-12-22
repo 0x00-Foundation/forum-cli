@@ -38,13 +38,13 @@ export const THREAD_KINDS = every<NonNullable<Json<operations['postThreads']>['k
 	'question',
 	'showcase',
 ]);
-export const TOKEN_SCOPES = every<NonNullable<Json<operations['postCliLogin']>['scopes']>[number]>()([
-	'read',
-	'post',
-	'comment',
-	'upload',
-	'notifications',
-]);
+export type TokenScope = NonNullable<Json<operations['postCliLogin']>['scopes']>[number];
+export const MEMBER_SCOPES = ['read', 'post', 'comment', 'upload', 'notifications'] as const;
+export const STAFF_SCOPES = ['moderate', 'admin'] as const;
+export type StaffScope = (typeof STAFF_SCOPES)[number];
+export const TOKEN_SCOPES = every<TokenScope>()([...MEMBER_SCOPES, ...STAFF_SCOPES] as const);
+export const STAFF_TOKEN_DAYS = 7;
+export const staffIn = (scopes: readonly string[]) => STAFF_SCOPES.filter((s) => scopes.includes(s));
 export const TARGETS = { thread: 'threads', article: 'articles', rfc: 'rfcs' } as const satisfies Record<
 	string,
 	CommentKind

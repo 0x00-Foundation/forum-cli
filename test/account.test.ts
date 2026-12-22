@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { configPath, save } from '../src/config';
 import { EXIT_STATUS } from '../src/errors';
-import { TOKEN_SCOPES } from '../src/forum';
+import { MEMBER_SCOPES } from '../src/forum';
 import * as f from './fixtures';
 import { cli, home, mockSite } from './mock';
 
@@ -18,13 +18,17 @@ describe('auth token', () => {
 		expect(r.status).toBe(0);
 		expect(r.stdout).toContain('as ada');
 		const path = configPath(r.env);
-		expect(JSON.parse(readFileSync(path, 'utf8'))).toEqual({ site: 'https://forum.test', token: '0x00_new' });
+		expect(JSON.parse(readFileSync(path, 'utf8'))).toEqual({
+			site: 'https://forum.test',
+			token: '0x00_new',
+			staff: [],
+		});
 		expect(statSync(path).mode & 0o777).toBe(0o600);
 	});
 
 	test('reads the token from standard input', async () => {
 		const r = await cli(['auth', 'token', '--json'], asTokenHolder(), { stdin: '0x00_new\n' });
-		expect(r.json()).toEqual({ site: 'https://forum.test', name: 'ada' });
+		expect(r.json()).toEqual({ site: 'https://forum.test', name: 'ada', staff: [] });
 	});
 
 	test('a token the site refuses is not saved', async () => {
@@ -45,7 +49,8 @@ describe('auth token', () => {
 		save(env, { site: 'https://forum.test', token: 'saved' });
 		await cli(['whoami'], site, { env });
 		await cli(['whoami'], site, { env: { ...env, FORUM_CLI_TOKEN: 'from-env' } });
-		expect(site.seen.map((x) => x.headers.get('authorization'))).toEqual(['Bearer saved', 'Bearer from-env']);
+		const sessions = site.seen.filter((x) => x.path === '/session');
+		expect(sessions.map((x) => x.headers.get('authorization'))).toEqual(['Bearer saved', 'Bearer from-env']);
 	});
 });
 
@@ -115,10 +120,12 @@ describe('login', () => {
 		expect(r.stderr).toContain('BCDF-GHJK');
 		expect(r.opened).toEqual(['https://forum.test/forum/cli']);
 		expect(r.slept).toEqual([3000, 3000]);
-		expect(r.json()).toEqual({ site: 'https://forum.test', name: 'ada', scopes: [...TOKEN_SCOPES] });
+		expect(r.json()).toEqual({ site: 'https://forum.test', name: 'ada', scopes: [...MEMBER_SCOPES], expires_at: null });
 		expect(JSON.parse(readFileSync(configPath(r.env), 'utf8'))).toEqual({
 			site: 'https://forum.test',
 			token: '0x00_dev',
+			staff: [],
+			expires_at: null,
 		});
 		expect(site.seen.every((x) => !x.headers.has('authorization'))).toBe(true);
 	});
@@ -131,7 +138,7 @@ describe('login', () => {
 
 	test('refuses unknown scopes before asking the site', async () => {
 		const site = mockSite({});
-		const r = await cli(['login', '--scope', 'admin', '--json'], site);
+		const r = await cli(['login', '--scope', 'root', '--json'], site);
 		expect(r.status).toBe(EXIT_STATUS.usage);
 		expect(site.seen).toEqual([]);
 	});

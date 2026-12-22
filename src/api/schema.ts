@@ -44,8 +44,26 @@ export type paths = {
         /** The site announcements */
         get: operations["getAnnouncements"];
         put?: never;
-        post?: never;
+        /** Post an announcement */
+        post: operations["postAnnouncements"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/announcements/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete an announcement */
+        delete: operations["deleteAnnouncementsById"];
         options?: never;
         head?: never;
         patch?: never;
@@ -101,6 +119,57 @@ export type paths = {
         post?: never;
         /** Take an article out of a board */
         delete: operations["deleteArticlesByIdBoardsByBoard"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/articles/{id}/boards/{board}/pin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pin an article in a board, or unpin it */
+        post: operations["postArticlesByIdBoardsByBoardPin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/articles/{id}/featured": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Feature an article, or stop featuring it */
+        post: operations["postArticlesByIdFeatured"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/articles/{id}/lock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lock or unlock the comments of an article */
+        post: operations["postArticlesByIdLock"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -201,7 +270,8 @@ export type paths = {
         /** Every board */
         get: operations["getBoards"];
         put?: never;
-        post?: never;
+        /** Create a board */
+        post: operations["postBoards"];
         delete?: never;
         options?: never;
         head?: never;
@@ -218,6 +288,162 @@ export type paths = {
         /** A board with its projects and topics */
         get: operations["getBoardsByBoard"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit a board; changing its owner policies is for administrators */
+        patch: operations["patchBoardsByBoard"];
+        trace?: never;
+    };
+    "/boards/{board}/{space}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a project */
+        delete: operations["deleteBoardsByBoardBySpace"];
+        options?: never;
+        head?: never;
+        /** Edit a project */
+        patch: operations["patchBoardsByBoardBySpace"];
+        trace?: never;
+    };
+    "/boards/{board}/access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Groups, bindings and members of the site or of a board */
+        get: operations["getBoardsByBoardAccess"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/boards/{board}/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a group */
+        post: operations["postBoardsByBoardGroups"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/boards/{board}/groups/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a group */
+        delete: operations["deleteBoardsByBoardGroupsById"];
+        options?: never;
+        head?: never;
+        /** Rename or describe a group */
+        patch: operations["patchBoardsByBoardGroupsById"];
+        trace?: never;
+    };
+    "/boards/{board}/groups/{id}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a member to a group */
+        post: operations["postBoardsByBoardGroupsByIdMembers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/boards/{board}/groups/{id}/members/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a member from a group */
+        delete: operations["deleteBoardsByBoardGroupsByIdMembersByName"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/boards/{board}/groups/{id}/policies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bind a policy to a group at a resource */
+        post: operations["postBoardsByBoardGroupsByIdPolicies"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/boards/{board}/groups/{id}/policies/{binding}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a policy binding from a group */
+        delete: operations["deleteBoardsByBoardGroupsByIdPoliciesByBinding"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/boards/{board}/topics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Choose the topics of a board */
+        put: operations["putBoardsByBoardTopics"];
         post?: never;
         delete?: never;
         options?: never;
@@ -268,7 +494,7 @@ export type paths = {
         };
         get?: never;
         put?: never;
-        /** Start a device sign-in that asks for scopes (all by default) */
+        /** Start a device sign-in that asks for scopes (every member scope by default) */
         post: operations["postCliLogin"];
         delete?: never;
         options?: never;
@@ -380,6 +606,23 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/revisions/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore an earlier version */
+        post: operations["postRevisionsByIdRestore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/rfcs": {
         parameters: {
             query?: never;
@@ -412,6 +655,23 @@ export type paths = {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/rfcs/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Move an RFC to another status, with a note */
+        patch: operations["patchRfcsByIdStatus"];
         trace?: never;
     };
     "/search": {
@@ -481,6 +741,126 @@ export type paths = {
         head?: never;
         /** Choose the member name */
         patch: operations["patchSession"];
+        trace?: never;
+    };
+    "/site/access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Groups, bindings and members of the site or of a board */
+        get: operations["getSiteAccess"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/site/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a group */
+        post: operations["postSiteGroups"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/site/groups/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a group */
+        delete: operations["deleteSiteGroupsById"];
+        options?: never;
+        head?: never;
+        /** Rename or describe a group */
+        patch: operations["patchSiteGroupsById"];
+        trace?: never;
+    };
+    "/site/groups/{id}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a member to a group */
+        post: operations["postSiteGroupsByIdMembers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/site/groups/{id}/members/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a member from a group */
+        delete: operations["deleteSiteGroupsByIdMembersByName"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/site/groups/{id}/policies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bind a policy to a group at a resource */
+        post: operations["postSiteGroupsByIdPolicies"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/site/groups/{id}/policies/{binding}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a policy binding from a group */
+        delete: operations["deleteSiteGroupsByIdPoliciesByBinding"];
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/sources/{id}/revoke": {
@@ -620,7 +1000,8 @@ export type paths = {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /** Change the status or assignee of a ticket */
+        patch: operations["patchTicketsById"];
         trace?: never;
     };
     "/tickets/{id}/messages": {
@@ -719,7 +1100,8 @@ export type paths = {
         /** Every topic with its counts */
         get: operations["getTopics"];
         put?: never;
-        post?: never;
+        /** Create a topic */
+        post: operations["postTopics"];
         delete?: never;
         options?: never;
         head?: never;
@@ -740,7 +1122,8 @@ export type paths = {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /** Rename or describe a topic */
+        patch: operations["patchTopicsBySlug"];
         trace?: never;
     };
     "/uploads": {
@@ -781,6 +1164,15 @@ export type paths = {
 export type webhooks = Record<string, never>;
 export type components = {
     schemas: {
+        Access: {
+            groups: components["schemas"]["GroupView"][];
+            scope: string;
+            spaces: {
+                id: number;
+                name: string;
+                slug: string;
+            }[];
+        };
         AccessToken: {
             client: string;
             created_at: number;
@@ -789,7 +1181,7 @@ export type components = {
             id: number;
             last_used_at: number;
             name: string;
-            scopes: ("read" | "post" | "comment" | "upload" | "notifications")[];
+            scopes: ("read" | "post" | "comment" | "upload" | "notifications" | "moderate" | "admin")[];
         };
         Announcement: {
             author: string | null;
@@ -871,6 +1263,13 @@ export type components = {
             more: boolean;
             rows: components["schemas"]["ArticleRow"][];
         };
+        Binding: {
+            /** @description For a staff-scoped access token: the only actions this grant still allows. */
+            actions?: string[];
+            id: number;
+            policy: string;
+            resource: string;
+        };
         Board: {
             article_count: number;
             cover: string | null;
@@ -914,7 +1313,7 @@ export type components = {
         };
         CliRequest: {
             client: string;
-            scopes: ("read" | "post" | "comment" | "upload" | "notifications")[];
+            scopes: ("read" | "post" | "comment" | "upload" | "notifications" | "moderate" | "admin")[];
         };
         CliToken: {
             githubEnabled: boolean;
@@ -1002,6 +1401,25 @@ export type components = {
         Error: {
             /** @enum {string} */
             error: "email" | "captcha" | "tooSoon" | "tooMany" | "sendFailed" | "code" | "banned" | "github" | "githubState" | "githubEmail" | "githubTaken" | "passkey" | "secondFactor" | "secondFactorExpired" | "name" | "nameTaken" | "title" | "body" | "board" | "slug" | "slugTaken" | "spaceName" | "summary" | "url" | "noSuchUser" | "lastOwner" | "locked" | "rate" | "notFound" | "auth" | "forbidden" | "origin" | "network" | "draft" | "image" | "topics" | "articleBody" | "conflict" | "pending" | "policy" | "resource" | "builtin" | "path" | "depth" | "links" | "tokenName" | "scopes" | "expiry" | "scope" | "reauth" | "denied";
+        };
+        Featured: {
+            featured_at: number | null;
+        };
+        GroupView: {
+            bindings: components["schemas"]["Binding"][];
+            board_id: number | null;
+            builtin: string | null;
+            description: string;
+            id: number;
+            members: {
+                avatar_url: string | null;
+                name: string;
+            }[];
+            name: string;
+            scope: string;
+            space_id: number | null;
+            space_name: string | null;
+            space_slug: string | null;
         };
         NewAccessToken: {
             item: components["schemas"]["AccessToken"];
@@ -1098,6 +1516,11 @@ export type components = {
             target_kind: 0 | 1 | 2 | 3;
             user_id: number;
         };
+        Restored: {
+            href: string;
+            /** @constant */
+            ok: true;
+        };
         Rfc: {
             events: components["schemas"]["RfcEvent"][];
             rfc: {
@@ -1184,6 +1607,9 @@ export type components = {
             thanks: number;
             upvoted: boolean;
             upvotes: number;
+        };
+        Slug: {
+            slug: string;
         };
         Space: {
             board_id: number;
@@ -1545,6 +1971,80 @@ export interface operations {
             };
         };
     };
+    postAnnouncements: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description What kind of client sends the request, as `<kind>` or `<kind> <name>/<version>` with kind one of cli, mcp or api, e.g. `mcp` or `cli 0x00-forum/0.2.0`. Writes record it only as self-reported detail: the server decides the source from the credential, and mcp only refines a write made with an access token. */
+                "X-Forum-Client"?: components["parameters"]["ForumClient"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    body: string;
+                    draft?: string;
+                    title: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Created"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deleteAnnouncementsById: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description What kind of client sends the request, as `<kind>` or `<kind> <name>/<version>` with kind one of cli, mcp or api, e.g. `mcp` or `cli 0x00-forum/0.2.0`. Writes record it only as self-reported detail: the server decides the source from the credential, and mcp only refines a write made with an access token. */
+                "X-Forum-Client"?: components["parameters"]["ForumClient"];
+            };
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     getArticles: {
         parameters: {
             query?: {
@@ -1817,6 +2317,127 @@ export interface operations {
             };
         };
     };
+    postArticlesByIdBoardsByBoardPin: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description What kind of client sends the request, as `<kind>` or `<kind> <name>/<version>` with kind one of cli, mcp or api, e.g. `mcp` or `cli 0x00-forum/0.2.0`. Writes record it only as self-reported detail: the server decides the source from the credential, and mcp only refines a write made with an access token. */
+                "X-Forum-Client"?: components["parameters"]["ForumClient"];
+            };
+            path: {
+                board: string;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    pinned: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    postArticlesByIdFeatured: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description What kind of client sends the request, as `<kind>` or `<kind> <name>/<version>` with kind one of cli, mcp or api, e.g. `mcp` or `cli 0x00-forum/0.2.0`. Writes record it only as self-reported detail: the server decides the source from the credential, and mcp only refines a write made with an access token. */
+                "X-Forum-Client"?: components["parameters"]["ForumClient"];
+            };
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    featured: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Featured"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    postArticlesByIdLock: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description What kind of client sends the request, as `<kind>` or `<kind> <name>/<version>` with kind one of cli, mcp or api, e.g. `mcp` or `cli 0x00-forum/0.2.0`. Writes record it only as self-reported detail: the server decides the source from the credential, and mcp only refines a write made with an access token. */
+                "X-Forum-Client"?: components["parameters"]["ForumClient"];
+            };
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    locked: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     getAuthConfirm: {
         parameters: {
             query?: never;
@@ -2021,6 +2642,47 @@ export interface operations {
             };
         };
     };
+    postBoards: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description What kind of client sends the request, as `<kind>` or `<kind> <name>/<version>` with kind one of cli, mcp or api, e.g. `mcp` or `cli 0x00-forum/0.2.0`. Writes record it only as self-reported detail: the server decides the source from the credential, and mcp only refines a write made with an access token. */
+                "X-Forum-Client"?: components["parameters"]["ForumClient"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    description: string;
+                    kind: 0 | 2;
+                    name: string;
+                    slug: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Slug"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     getBoardsByBoard: {
         parameters: {
             query?: never;
@@ -2042,6 +2704,477 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BoardPage"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    patchBoardsByBoard: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description What kind of client sends the request, as `<kind>` or `<kind> <name>/<version>` with kind one of cli, mcp or api, e.g. `mcp` or `cli 0x00-forum/0.2.0`. Writes record it only as self-reported detail: the server decides the source from the credential, and mcp only refines a write made with an access token. */
+                "X-Forum-Client"?: components["parameters"]["ForumClient"];
+            };
+            path: {
+                board: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    cover?: string;
+                    description: string;
+                    intro: string;
+                    name: string;
+                    owner_policies?: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deleteBoardsByBoardBySpace: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description What kind of client sends the request, as `<kind>` or `<kind> <name>/<version>` with kind one of cli, mcp or api, e.g. `mcp` or `cli 0x00-forum/0.2.0`. Writes record it only as self-reported detail: the server decides the source from the credential, and mcp only refines a write made with an access token. */
+                "X-Forum-Client"?: components["parameters"]["ForumClient"];
+            };
+            path: {
+                board: string;
+                space: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    patchBoardsByBoardBySpace: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description What kind of client sends the request, as `<kind>` or `<kind> <name>/<version>` with kind one of cli, mcp or api, e.g. `mcp` or `cli 0x00-forum/0.2.0`. Writes record it only as self-reported detail: the server decides the source from the credential, and mcp only refines a write made with an access token. */
+                "X-Forum-Client"?: components["parameters"]["ForumClient"];
+            };
+            path: {
+                board: string;
+                space: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    homepage?: string;
+                    name: string;
+                    repo_url?: string;
+                    summary: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getBoardsByBoardAccess: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description What kind of client sends the request, as `<kind>` or `<kind> <name>/<version>` with kind one of cli, mcp or api, e.g. `mcp` or `cli 0x00-forum/0.2.0`. Writes record it only as self-reported detail: the server decides the source from the credential, and mcp only refines a write made with an access token. */
+                "X-Forum-Client"?: components["parameters"]["ForumClient"];
+            };
+            path: {
+                board: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Access"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    postBoardsByBoardGroups: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description What kind of client sends the request, as `<kind>` or `<kind> <name>/<version>` with kind one of cli, mcp or api, e.g. `mcp` or `cli 0x00-forum/0.2.0`. Writes record it only as self-reported detail: the server decides the source from the credential, and mcp only refines a write made with an access token. */
+                "X-Forum-Client"?: components["parameters"]["ForumClient"];
+            };
+            path: {
+                board: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    description: string;
+                    name: string;
+                    space: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deleteBoardsByBoardGroupsById: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description What kind of client sends the request, as `<kind>` or `<kind> <name>/<version>` with kind one of cli, mcp or api, e.g. `mcp` or `cli 0x00-forum/0.2.0`. Writes record it only as self-reported detail: the server decides the source from the credential, and mcp only refines a write made with an access token. */
+                "X-Forum-Client"?: components["parameters"]["ForumClient"];
+            };
+            path: {
+                board: string;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    patchBoardsByBoardGroupsById: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description What kind of client sends the request, as `<kind>` or `<kind> <name>/<version>` with kind one of cli, mcp or api, e.g. `mcp` or `cli 0x00-forum/0.2.0`. Writes record it only as self-reported detail: the server decides the source from the credential, and mcp only refines a write made with an access token. */
+                "X-Forum-Client"?: components["parameters"]["ForumClient"];
+            };
+            path: {
+                board: string;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    description: string;
+                    name: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    postBoardsByBoardGroupsByIdMembers: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description What kind of client sends the request, as `<kind>` or `<kind> <name>/<version>` with kind one of cli, mcp or api, e.g. `mcp` or `cli 0x00-forum/0.2.0`. Writes record it only as self-reported detail: the server decides the source from the credential, and mcp only refines a write made with an access token. */
+                "X-Forum-Client"?: components["parameters"]["ForumClient"];
+            };
+            path: {
+                board: string;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deleteBoardsByBoardGroupsByIdMembersByName: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description What kind of client sends the request, as `<kind>` or `<kind> <name>/<version>` with kind one of cli, mcp or api, e.g. `mcp` or `cli 0x00-forum/0.2.0`. Writes record it only as self-reported detail: the server decides the source from the credential, and mcp only refines a write made with an access token. */
+                "X-Forum-Client"?: components["parameters"]["ForumClient"];
+            };
+            path: {
+                board: string;
+                id: number;
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    postBoardsByBoardGroupsByIdPolicies: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description What kind of client sends the request, as `<kind>` or `<kind> <name>/<version>` with kind one of cli, mcp or api, e.g. `mcp` or `cli 0x00-forum/0.2.0`. Writes record it only as self-reported detail: the server decides the source from the credential, and mcp only refines a write made with an access token. */
+                "X-Forum-Client"?: components["parameters"]["ForumClient"];
+            };
+            path: {
+                board: string;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    policy: string;
+                    resource: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deleteBoardsByBoardGroupsByIdPoliciesByBinding: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description What kind of client sends the request, as `<kind>` or `<kind> <name>/<version>` with kind one of cli, mcp or api, e.g. `mcp` or `cli 0x00-forum/0.2.0`. Writes record it only as self-reported detail: the server decides the source from the credential, and mcp only refines a write made with an access token. */
+                "X-Forum-Client"?: components["parameters"]["ForumClient"];
+            };
+            path: {
+                binding: number;
+                board: string;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    putBoardsByBoardTopics: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description What kind of client sends the request, as `<kind>` or `<kind> <name>/<version>` with kind one of cli, mcp or api, e.g. `mcp` or `cli 0x00-forum/0.2.0`. Writes record it only as self-reported detail: the server decides the source from the credential, and mcp only refines a write made with an access token. */
+                "X-Forum-Client"?: components["parameters"]["ForumClient"];
+            };
+            path: {
+                board: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    topics: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopicRef"][];
                 };
             };
             /** @description An error; the status code follows the error key. */
@@ -2145,7 +3278,7 @@ export interface operations {
             content: {
                 "application/json": {
                     client?: string;
-                    scopes?: ("read" | "post" | "comment" | "upload" | "notifications")[];
+                    scopes?: ("read" | "post" | "comment" | "upload" | "notifications" | "moderate" | "admin")[];
                 };
             };
         };
@@ -2455,6 +3588,40 @@ export interface operations {
             };
         };
     };
+    postRevisionsByIdRestore: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description What kind of client sends the request, as `<kind>` or `<kind> <name>/<version>` with kind one of cli, mcp or api, e.g. `mcp` or `cli 0x00-forum/0.2.0`. Writes record it only as self-reported detail: the server decides the source from the credential, and mcp only refines a write made with an access token. */
+                "X-Forum-Client"?: components["parameters"]["ForumClient"];
+            };
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Restored"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     getRfcs: {
         parameters: {
             query?: {
@@ -2511,6 +3678,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Rfc"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    patchRfcsByIdStatus: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description What kind of client sends the request, as `<kind>` or `<kind> <name>/<version>` with kind one of cli, mcp or api, e.g. `mcp` or `cli 0x00-forum/0.2.0`. Writes record it only as self-reported detail: the server decides the source from the credential, and mcp only refines a write made with an access token. */
+                "X-Forum-Client"?: components["parameters"]["ForumClient"];
+            };
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    draft?: string;
+                    note: string;
+                    /** @enum {string} */
+                    status: "draft" | "discussion" | "accepted" | "rejected" | "implemented" | "withdrawn";
+                    version: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
                 };
             };
             /** @description An error; the status code follows the error key. */
@@ -2684,6 +3895,304 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Session"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getSiteAccess: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description What kind of client sends the request, as `<kind>` or `<kind> <name>/<version>` with kind one of cli, mcp or api, e.g. `mcp` or `cli 0x00-forum/0.2.0`. Writes record it only as self-reported detail: the server decides the source from the credential, and mcp only refines a write made with an access token. */
+                "X-Forum-Client"?: components["parameters"]["ForumClient"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Access"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    postSiteGroups: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description What kind of client sends the request, as `<kind>` or `<kind> <name>/<version>` with kind one of cli, mcp or api, e.g. `mcp` or `cli 0x00-forum/0.2.0`. Writes record it only as self-reported detail: the server decides the source from the credential, and mcp only refines a write made with an access token. */
+                "X-Forum-Client"?: components["parameters"]["ForumClient"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    description: string;
+                    name: string;
+                    space: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deleteSiteGroupsById: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description What kind of client sends the request, as `<kind>` or `<kind> <name>/<version>` with kind one of cli, mcp or api, e.g. `mcp` or `cli 0x00-forum/0.2.0`. Writes record it only as self-reported detail: the server decides the source from the credential, and mcp only refines a write made with an access token. */
+                "X-Forum-Client"?: components["parameters"]["ForumClient"];
+            };
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    patchSiteGroupsById: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description What kind of client sends the request, as `<kind>` or `<kind> <name>/<version>` with kind one of cli, mcp or api, e.g. `mcp` or `cli 0x00-forum/0.2.0`. Writes record it only as self-reported detail: the server decides the source from the credential, and mcp only refines a write made with an access token. */
+                "X-Forum-Client"?: components["parameters"]["ForumClient"];
+            };
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    description: string;
+                    name: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    postSiteGroupsByIdMembers: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description What kind of client sends the request, as `<kind>` or `<kind> <name>/<version>` with kind one of cli, mcp or api, e.g. `mcp` or `cli 0x00-forum/0.2.0`. Writes record it only as self-reported detail: the server decides the source from the credential, and mcp only refines a write made with an access token. */
+                "X-Forum-Client"?: components["parameters"]["ForumClient"];
+            };
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deleteSiteGroupsByIdMembersByName: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description What kind of client sends the request, as `<kind>` or `<kind> <name>/<version>` with kind one of cli, mcp or api, e.g. `mcp` or `cli 0x00-forum/0.2.0`. Writes record it only as self-reported detail: the server decides the source from the credential, and mcp only refines a write made with an access token. */
+                "X-Forum-Client"?: components["parameters"]["ForumClient"];
+            };
+            path: {
+                id: number;
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    postSiteGroupsByIdPolicies: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description What kind of client sends the request, as `<kind>` or `<kind> <name>/<version>` with kind one of cli, mcp or api, e.g. `mcp` or `cli 0x00-forum/0.2.0`. Writes record it only as self-reported detail: the server decides the source from the credential, and mcp only refines a write made with an access token. */
+                "X-Forum-Client"?: components["parameters"]["ForumClient"];
+            };
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    policy: string;
+                    resource: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deleteSiteGroupsByIdPoliciesByBinding: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description What kind of client sends the request, as `<kind>` or `<kind> <name>/<version>` with kind one of cli, mcp or api, e.g. `mcp` or `cli 0x00-forum/0.2.0`. Writes record it only as self-reported detail: the server decides the source from the credential, and mcp only refines a write made with an access token. */
+                "X-Forum-Client"?: components["parameters"]["ForumClient"];
+            };
+            path: {
+                binding: number;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
                 };
             };
             /** @description An error; the status code follows the error key. */
@@ -3127,7 +4636,9 @@ export interface operations {
     };
     getTicketsById: {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+            };
             header?: {
                 /** @description What kind of client sends the request, as `<kind>` or `<kind> <name>/<version>` with kind one of cli, mcp or api, e.g. `mcp` or `cli 0x00-forum/0.2.0`. Writes record it only as self-reported detail: the server decides the source from the credential, and mcp only refines a write made with an access token. */
                 "X-Forum-Client"?: components["parameters"]["ForumClient"];
@@ -3146,6 +4657,49 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TicketPage"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    patchTicketsById: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description What kind of client sends the request, as `<kind>` or `<kind> <name>/<version>` with kind one of cli, mcp or api, e.g. `mcp` or `cli 0x00-forum/0.2.0`. Writes record it only as self-reported detail: the server decides the source from the credential, and mcp only refines a write made with an access token. */
+                "X-Forum-Client"?: components["parameters"]["ForumClient"];
+            };
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    assignee: number | null;
+                    /** @enum {string} */
+                    status: "open" | "in_progress" | "waiting" | "resolved" | "closed";
+                    version: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
                 };
             };
             /** @description An error; the status code follows the error key. */
@@ -3318,7 +4872,7 @@ export interface operations {
                 "application/json": {
                     expires_in_days?: number;
                     name: string;
-                    scopes: ("read" | "post" | "comment" | "upload" | "notifications")[];
+                    scopes: ("read" | "post" | "comment" | "upload" | "notifications" | "moderate" | "admin")[];
                 };
             };
         };
@@ -3409,9 +4963,51 @@ export interface operations {
             };
         };
     };
-    getTopicsBySlug: {
+    postTopics: {
         parameters: {
             query?: never;
+            header?: {
+                /** @description What kind of client sends the request, as `<kind>` or `<kind> <name>/<version>` with kind one of cli, mcp or api, e.g. `mcp` or `cli 0x00-forum/0.2.0`. Writes record it only as self-reported detail: the server decides the source from the credential, and mcp only refines a write made with an access token. */
+                "X-Forum-Client"?: components["parameters"]["ForumClient"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    description: string;
+                    name: string;
+                    slug: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Slug"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getTopicsBySlug: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
             header?: {
                 /** @description What kind of client sends the request, as `<kind>` or `<kind> <name>/<version>` with kind one of cli, mcp or api, e.g. `mcp` or `cli 0x00-forum/0.2.0`. Writes record it only as self-reported detail: the server decides the source from the credential, and mcp only refines a write made with an access token. */
                 "X-Forum-Client"?: components["parameters"]["ForumClient"];
@@ -3430,6 +5026,47 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TopicPage"];
+                };
+            };
+            /** @description An error; the status code follows the error key. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    patchTopicsBySlug: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description What kind of client sends the request, as `<kind>` or `<kind> <name>/<version>` with kind one of cli, mcp or api, e.g. `mcp` or `cli 0x00-forum/0.2.0`. Writes record it only as self-reported detail: the server decides the source from the credential, and mcp only refines a write made with an access token. */
+                "X-Forum-Client"?: components["parameters"]["ForumClient"];
+            };
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    description: string;
+                    name: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
                 };
             };
             /** @description An error; the status code follows the error key. */

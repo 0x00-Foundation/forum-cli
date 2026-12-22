@@ -3,7 +3,7 @@
 	"info": {
 		"title": "0x00 Community forum API",
 		"description": "The API of the 0x00 Community forum, as its CLI and agents use it.",
-		"version": "0.2.0"
+		"version": "0.2.1"
 	},
 	"servers": [
 		{
@@ -257,7 +257,9 @@
 								"post",
 								"comment",
 								"upload",
-								"notifications"
+								"notifications",
+								"moderate",
+								"admin"
 							]
 						}
 					}
@@ -432,7 +434,9 @@
 								"post",
 								"comment",
 								"upload",
-								"notifications"
+								"notifications",
+								"moderate",
+								"admin"
 							]
 						}
 					},
@@ -539,6 +543,18 @@
 					"board_count",
 					"thread_count",
 					"article_count"
+				],
+				"additionalProperties": false
+			},
+			"Slug": {
+				"type": "object",
+				"properties": {
+					"slug": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"slug"
 				],
 				"additionalProperties": false
 			},
@@ -1550,6 +1566,27 @@
 					"signals",
 					"watch",
 					"seriesWatch"
+				],
+				"additionalProperties": false
+			},
+			"Featured": {
+				"type": "object",
+				"properties": {
+					"featured_at": {
+						"anyOf": [
+							{
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							},
+							{
+								"type": "null"
+							}
+						]
+					}
+				},
+				"required": [
+					"featured_at"
 				],
 				"additionalProperties": false
 			},
@@ -2565,6 +2602,23 @@
 				],
 				"additionalProperties": false
 			},
+			"Restored": {
+				"type": "object",
+				"properties": {
+					"ok": {
+						"type": "boolean",
+						"const": true
+					},
+					"href": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"ok",
+					"href"
+				],
+				"additionalProperties": false
+			},
 			"SearchHit": {
 				"type": "object",
 				"properties": {
@@ -2782,6 +2836,183 @@
 					"client_version",
 					"user_agent",
 					"created_at"
+				],
+				"additionalProperties": false
+			},
+			"Binding": {
+				"type": "object",
+				"properties": {
+					"policy": {
+						"type": "string"
+					},
+					"resource": {
+						"type": "string"
+					},
+					"actions": {
+						"description": "For a staff-scoped access token: the only actions this grant still allows.",
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					},
+					"id": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					}
+				},
+				"required": [
+					"policy",
+					"resource",
+					"id"
+				],
+				"additionalProperties": false
+			},
+			"GroupView": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"board_id": {
+						"anyOf": [
+							{
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"space_id": {
+						"anyOf": [
+							{
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"space_slug": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"space_name": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"builtin": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"name": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"scope": {
+						"type": "string"
+					},
+					"bindings": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/Binding"
+						}
+					},
+					"members": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"name": {
+									"type": "string"
+								},
+								"avatar_url": {
+									"type": [
+										"string",
+										"null"
+									]
+								}
+							},
+							"required": [
+								"name",
+								"avatar_url"
+							],
+							"additionalProperties": false
+						}
+					}
+				},
+				"required": [
+					"id",
+					"board_id",
+					"space_id",
+					"space_slug",
+					"space_name",
+					"builtin",
+					"name",
+					"description",
+					"scope",
+					"bindings",
+					"members"
+				],
+				"additionalProperties": false
+			},
+			"Access": {
+				"type": "object",
+				"properties": {
+					"scope": {
+						"type": "string"
+					},
+					"groups": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/GroupView"
+						}
+					},
+					"spaces": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"id": {
+									"type": "integer",
+									"minimum": -9007199254740991,
+									"maximum": 9007199254740991
+								},
+								"slug": {
+									"type": "string"
+								},
+								"name": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"id",
+								"slug",
+								"name"
+							],
+							"additionalProperties": false
+						}
+					}
+				},
+				"required": [
+					"scope",
+					"groups",
+					"spaces"
 				],
 				"additionalProperties": false
 			},
@@ -3606,7 +3837,7 @@
 		"/cli/login": {
 			"post": {
 				"operationId": "postCliLogin",
-				"summary": "Start a device sign-in that asks for scopes (all by default)",
+				"summary": "Start a device sign-in that asks for scopes (every member scope by default)",
 				"tags": [
 					"account"
 				],
@@ -3632,7 +3863,9 @@
 												"post",
 												"comment",
 												"upload",
-												"notifications"
+												"notifications",
+												"moderate",
+												"admin"
 											]
 										}
 									},
@@ -4212,7 +4445,9 @@
 												"post",
 												"comment",
 												"upload",
-												"notifications"
+												"notifications",
+												"moderate",
+												"admin"
 											]
 										}
 									},
@@ -4497,6 +4732,73 @@
 						}
 					}
 				}
+			},
+			"post": {
+				"operationId": "postTopics",
+				"x-scope": "moderate",
+				"x-action": "forum:topic:create",
+				"summary": "Create a topic",
+				"tags": [
+					"topics",
+					"staff"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"slug": {
+										"type": "string",
+										"pattern": "^[a-z0-9][a-z0-9-]{1,38}$"
+									},
+									"name": {
+										"type": "string",
+										"minLength": 2,
+										"maxLength": 60
+									},
+									"description": {
+										"type": "string",
+										"maxLength": 280
+									}
+								},
+								"required": [
+									"slug",
+									"name",
+									"description"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Slug"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
 			}
 		},
 		"/topics/{slug}": {
@@ -4517,6 +4819,16 @@
 						"schema": {
 							"type": "string"
 						}
+					},
+					{
+						"in": "query",
+						"name": "page",
+						"required": false,
+						"schema": {
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 9007199254740991
+						}
 					}
 				],
 				"responses": {
@@ -4526,6 +4838,76 @@
 							"application/json": {
 								"schema": {
 									"$ref": "#/components/schemas/TopicPage"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			},
+			"patch": {
+				"operationId": "patchTopicsBySlug",
+				"x-scope": "moderate",
+				"x-action": "forum:topic:edit",
+				"summary": "Rename or describe a topic",
+				"tags": [
+					"topics",
+					"staff"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
+						"in": "path",
+						"name": "slug",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"name": {
+										"type": "string",
+										"minLength": 2,
+										"maxLength": 60
+									},
+									"description": {
+										"type": "string",
+										"maxLength": 280
+									}
+								},
+								"required": [
+									"name",
+									"description"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Ok"
 								}
 							}
 						}
@@ -4952,6 +5334,136 @@
 				}
 			}
 		},
+		"/articles/{id}/lock": {
+			"post": {
+				"operationId": "postArticlesByIdLock",
+				"x-scope": "moderate",
+				"x-action": "forum:article:moderate",
+				"summary": "Lock or unlock the comments of an article",
+				"tags": [
+					"moderation",
+					"staff"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "integer"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"locked": {
+										"type": "boolean"
+									}
+								},
+								"required": [
+									"locked"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Ok"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/articles/{id}/featured": {
+			"post": {
+				"operationId": "postArticlesByIdFeatured",
+				"x-scope": "moderate",
+				"x-action": "forum:article:moderate",
+				"summary": "Feature an article, or stop featuring it",
+				"tags": [
+					"moderation",
+					"staff"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "integer"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"featured": {
+										"type": "boolean"
+									}
+								},
+								"required": [
+									"featured"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Featured"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
 		"/articles/{id}/boards/{board}": {
 			"put": {
 				"operationId": "putArticlesByIdBoardsByBoard",
@@ -5030,6 +5542,79 @@
 						}
 					}
 				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Ok"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/articles/{id}/boards/{board}/pin": {
+			"post": {
+				"operationId": "postArticlesByIdBoardsByBoardPin",
+				"x-scope": "moderate",
+				"x-action": "forum:article:moderate",
+				"summary": "Pin an article in a board, or unpin it",
+				"tags": [
+					"moderation",
+					"staff"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "integer"
+						}
+					},
+					{
+						"in": "path",
+						"name": "board",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"pinned": {
+										"type": "boolean"
+									}
+								},
+								"required": [
+									"pinned"
+								]
+							}
+						}
+					}
+				},
 				"responses": {
 					"200": {
 						"description": "OK",
@@ -5472,6 +6057,95 @@
 				}
 			}
 		},
+		"/rfcs/{id}/status": {
+			"patch": {
+				"operationId": "patchRfcsByIdStatus",
+				"x-scope": "moderate",
+				"x-action": "workflow:rfc:decide",
+				"summary": "Move an RFC to another status, with a note",
+				"tags": [
+					"rfcs",
+					"staff"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "integer"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"status": {
+										"type": "string",
+										"enum": [
+											"draft",
+											"discussion",
+											"accepted",
+											"rejected",
+											"implemented",
+											"withdrawn"
+										]
+									},
+									"version": {
+										"type": "integer",
+										"exclusiveMinimum": 0,
+										"maximum": 9007199254740991
+									},
+									"note": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 2000
+									},
+									"draft": {
+										"type": "string",
+										"pattern": "^[A-Za-z0-9_-]{8,40}$"
+									}
+								},
+								"required": [
+									"status",
+									"version",
+									"note"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Ok"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
 		"/announcements": {
 			"get": {
 				"operationId": "getAnnouncements",
@@ -5491,6 +6165,119 @@
 							"application/json": {
 								"schema": {
 									"$ref": "#/components/schemas/Announcements"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			},
+			"post": {
+				"operationId": "postAnnouncements",
+				"x-scope": "admin",
+				"x-action": "site:announcement:create",
+				"summary": "Post an announcement",
+				"tags": [
+					"announcements",
+					"staff"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"title": {
+										"type": "string",
+										"minLength": 3,
+										"maxLength": 120
+									},
+									"body": {
+										"type": "string",
+										"maxLength": 20000
+									},
+									"draft": {
+										"type": "string",
+										"pattern": "^[A-Za-z0-9_-]{8,40}$"
+									}
+								},
+								"required": [
+									"title",
+									"body"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Created"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/announcements/{id}": {
+			"delete": {
+				"operationId": "deleteAnnouncementsById",
+				"x-scope": "admin",
+				"x-action": "site:announcement:delete",
+				"summary": "Delete an announcement",
+				"tags": [
+					"announcements",
+					"staff"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "integer"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Ok"
 								}
 							}
 						}
@@ -5659,6 +6446,16 @@
 						"schema": {
 							"type": "integer"
 						}
+					},
+					{
+						"in": "query",
+						"name": "page",
+						"required": false,
+						"schema": {
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 9007199254740991
+						}
 					}
 				],
 				"responses": {
@@ -5668,6 +6465,95 @@
 							"application/json": {
 								"schema": {
 									"$ref": "#/components/schemas/TicketPage"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			},
+			"patch": {
+				"operationId": "patchTicketsById",
+				"x-scope": "moderate",
+				"x-action": "support:ticket:handle",
+				"summary": "Change the status or assignee of a ticket",
+				"tags": [
+					"tickets",
+					"staff"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "integer"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"status": {
+										"type": "string",
+										"enum": [
+											"open",
+											"in_progress",
+											"waiting",
+											"resolved",
+											"closed"
+										]
+									},
+									"version": {
+										"type": "integer",
+										"exclusiveMinimum": 0,
+										"maximum": 9007199254740991
+									},
+									"assignee": {
+										"anyOf": [
+											{
+												"type": "integer",
+												"exclusiveMinimum": 0,
+												"maximum": 9007199254740991
+											},
+											{
+												"type": "null"
+											}
+										]
+									}
+								},
+								"required": [
+									"status",
+									"version",
+									"assignee"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Ok"
 								}
 							}
 						}
@@ -5863,6 +6749,53 @@
 							"application/json": {
 								"schema": {
 									"$ref": "#/components/schemas/UnreadCount"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/revisions/{id}/restore": {
+			"post": {
+				"operationId": "postRevisionsByIdRestore",
+				"x-scope": "moderate",
+				"x-action": "forum:thread:edit",
+				"summary": "Restore an earlier version",
+				"tags": [
+					"moderation",
+					"staff"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "integer"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Restored"
 								}
 							}
 						}
@@ -6124,6 +7057,1026 @@
 				}
 			}
 		},
+		"/site/access": {
+			"get": {
+				"operationId": "getSiteAccess",
+				"x-scope": "admin",
+				"x-action": "iam:group:members",
+				"summary": "Groups, bindings and members of the site or of a board",
+				"tags": [
+					"access",
+					"staff"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Access"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/site/groups": {
+			"post": {
+				"operationId": "postSiteGroups",
+				"x-scope": "admin",
+				"x-action": "iam:access:admin",
+				"summary": "Create a group",
+				"tags": [
+					"access",
+					"staff"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"name": {
+										"type": "string",
+										"minLength": 2,
+										"maxLength": 60
+									},
+									"description": {
+										"type": "string",
+										"maxLength": 280
+									},
+									"space": {
+										"anyOf": [
+											{
+												"type": "string",
+												"pattern": "^[a-z0-9][a-z0-9-]{1,38}$"
+											},
+											{
+												"type": "null"
+											}
+										]
+									}
+								},
+								"required": [
+									"name",
+									"description",
+									"space"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Ok"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/site/groups/{id}": {
+			"patch": {
+				"operationId": "patchSiteGroupsById",
+				"x-scope": "admin",
+				"x-action": "iam:access:admin",
+				"summary": "Rename or describe a group",
+				"tags": [
+					"access",
+					"staff"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "integer"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"name": {
+										"type": "string",
+										"minLength": 2,
+										"maxLength": 60
+									},
+									"description": {
+										"type": "string",
+										"maxLength": 280
+									}
+								},
+								"required": [
+									"name",
+									"description"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Ok"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"operationId": "deleteSiteGroupsById",
+				"x-scope": "admin",
+				"x-action": "iam:access:admin",
+				"summary": "Delete a group",
+				"tags": [
+					"access",
+					"staff"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "integer"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Ok"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/site/groups/{id}/policies": {
+			"post": {
+				"operationId": "postSiteGroupsByIdPolicies",
+				"x-scope": "admin",
+				"x-action": "iam:access:admin",
+				"summary": "Bind a policy to a group at a resource",
+				"tags": [
+					"access",
+					"staff"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "integer"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"policy": {
+										"type": "string"
+									},
+									"resource": {
+										"type": "string",
+										"maxLength": 200
+									}
+								},
+								"required": [
+									"policy",
+									"resource"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Ok"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/site/groups/{id}/policies/{binding}": {
+			"delete": {
+				"operationId": "deleteSiteGroupsByIdPoliciesByBinding",
+				"x-scope": "admin",
+				"x-action": "iam:access:admin",
+				"summary": "Remove a policy binding from a group",
+				"tags": [
+					"access",
+					"staff"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "integer"
+						}
+					},
+					{
+						"in": "path",
+						"name": "binding",
+						"required": true,
+						"schema": {
+							"type": "integer"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Ok"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/site/groups/{id}/members": {
+			"post": {
+				"operationId": "postSiteGroupsByIdMembers",
+				"x-scope": "admin",
+				"x-action": "iam:group:members",
+				"summary": "Add a member to a group",
+				"tags": [
+					"access",
+					"staff"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "integer"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"name": {
+										"type": "string",
+										"pattern": "^[A-Za-z0-9_-]{2,24}$"
+									}
+								},
+								"required": [
+									"name"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Ok"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/site/groups/{id}/members/{name}": {
+			"delete": {
+				"operationId": "deleteSiteGroupsByIdMembersByName",
+				"x-scope": "admin",
+				"x-action": "iam:group:members",
+				"summary": "Remove a member from a group",
+				"tags": [
+					"access",
+					"staff"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "integer"
+						}
+					},
+					{
+						"in": "path",
+						"name": "name",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Ok"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/boards/{board}/access": {
+			"get": {
+				"operationId": "getBoardsByBoardAccess",
+				"x-scope": "admin",
+				"x-action": "iam:group:members",
+				"summary": "Groups, bindings and members of the site or of a board",
+				"tags": [
+					"access",
+					"staff"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
+						"schema": {
+							"type": "string"
+						},
+						"in": "path",
+						"name": "board",
+						"required": true
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Access"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/boards/{board}/groups": {
+			"post": {
+				"operationId": "postBoardsByBoardGroups",
+				"x-scope": "admin",
+				"x-action": "iam:access:admin",
+				"summary": "Create a group",
+				"tags": [
+					"access",
+					"staff"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
+						"schema": {
+							"type": "string"
+						},
+						"in": "path",
+						"name": "board",
+						"required": true
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"name": {
+										"type": "string",
+										"minLength": 2,
+										"maxLength": 60
+									},
+									"description": {
+										"type": "string",
+										"maxLength": 280
+									},
+									"space": {
+										"anyOf": [
+											{
+												"type": "string",
+												"pattern": "^[a-z0-9][a-z0-9-]{1,38}$"
+											},
+											{
+												"type": "null"
+											}
+										]
+									}
+								},
+								"required": [
+									"name",
+									"description",
+									"space"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Ok"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/boards/{board}/groups/{id}": {
+			"patch": {
+				"operationId": "patchBoardsByBoardGroupsById",
+				"x-scope": "admin",
+				"x-action": "iam:access:admin",
+				"summary": "Rename or describe a group",
+				"tags": [
+					"access",
+					"staff"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "integer"
+						}
+					},
+					{
+						"schema": {
+							"type": "string"
+						},
+						"in": "path",
+						"name": "board",
+						"required": true
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"name": {
+										"type": "string",
+										"minLength": 2,
+										"maxLength": 60
+									},
+									"description": {
+										"type": "string",
+										"maxLength": 280
+									}
+								},
+								"required": [
+									"name",
+									"description"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Ok"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"operationId": "deleteBoardsByBoardGroupsById",
+				"x-scope": "admin",
+				"x-action": "iam:access:admin",
+				"summary": "Delete a group",
+				"tags": [
+					"access",
+					"staff"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "integer"
+						}
+					},
+					{
+						"schema": {
+							"type": "string"
+						},
+						"in": "path",
+						"name": "board",
+						"required": true
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Ok"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/boards/{board}/groups/{id}/policies": {
+			"post": {
+				"operationId": "postBoardsByBoardGroupsByIdPolicies",
+				"x-scope": "admin",
+				"x-action": "iam:access:admin",
+				"summary": "Bind a policy to a group at a resource",
+				"tags": [
+					"access",
+					"staff"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "integer"
+						}
+					},
+					{
+						"schema": {
+							"type": "string"
+						},
+						"in": "path",
+						"name": "board",
+						"required": true
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"policy": {
+										"type": "string"
+									},
+									"resource": {
+										"type": "string",
+										"maxLength": 200
+									}
+								},
+								"required": [
+									"policy",
+									"resource"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Ok"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/boards/{board}/groups/{id}/policies/{binding}": {
+			"delete": {
+				"operationId": "deleteBoardsByBoardGroupsByIdPoliciesByBinding",
+				"x-scope": "admin",
+				"x-action": "iam:access:admin",
+				"summary": "Remove a policy binding from a group",
+				"tags": [
+					"access",
+					"staff"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "integer"
+						}
+					},
+					{
+						"in": "path",
+						"name": "binding",
+						"required": true,
+						"schema": {
+							"type": "integer"
+						}
+					},
+					{
+						"schema": {
+							"type": "string"
+						},
+						"in": "path",
+						"name": "board",
+						"required": true
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Ok"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/boards/{board}/groups/{id}/members": {
+			"post": {
+				"operationId": "postBoardsByBoardGroupsByIdMembers",
+				"x-scope": "admin",
+				"x-action": "iam:group:members",
+				"summary": "Add a member to a group",
+				"tags": [
+					"access",
+					"staff"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "integer"
+						}
+					},
+					{
+						"schema": {
+							"type": "string"
+						},
+						"in": "path",
+						"name": "board",
+						"required": true
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"name": {
+										"type": "string",
+										"pattern": "^[A-Za-z0-9_-]{2,24}$"
+									}
+								},
+								"required": [
+									"name"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Ok"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/boards/{board}/groups/{id}/members/{name}": {
+			"delete": {
+				"operationId": "deleteBoardsByBoardGroupsByIdMembersByName",
+				"x-scope": "admin",
+				"x-action": "iam:group:members",
+				"summary": "Remove a member from a group",
+				"tags": [
+					"access",
+					"staff"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "integer"
+						}
+					},
+					{
+						"in": "path",
+						"name": "name",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"schema": {
+							"type": "string"
+						},
+						"in": "path",
+						"name": "board",
+						"required": true
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Ok"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
 		"/boards": {
 			"get": {
 				"operationId": "getBoards",
@@ -6146,6 +8099,86 @@
 									"items": {
 										"$ref": "#/components/schemas/Board"
 									}
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			},
+			"post": {
+				"operationId": "postBoards",
+				"x-scope": "admin",
+				"x-action": "forum:board:create",
+				"summary": "Create a board",
+				"tags": [
+					"boards",
+					"staff"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"slug": {
+										"type": "string",
+										"pattern": "^[a-z0-9][a-z0-9-]{1,38}$"
+									},
+									"name": {
+										"type": "string",
+										"minLength": 2,
+										"maxLength": 60
+									},
+									"description": {
+										"type": "string",
+										"maxLength": 280
+									},
+									"kind": {
+										"anyOf": [
+											{
+												"type": "number",
+												"const": 0
+											},
+											{
+												"type": "number",
+												"const": 2
+											}
+										]
+									}
+								},
+								"required": [
+									"slug",
+									"name",
+									"description",
+									"kind"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Slug"
 								}
 							}
 						}
@@ -6190,6 +8223,306 @@
 							"application/json": {
 								"schema": {
 									"$ref": "#/components/schemas/BoardPage"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			},
+			"patch": {
+				"operationId": "patchBoardsByBoard",
+				"x-scope": "admin",
+				"x-action": "forum:board:edit",
+				"summary": "Edit a board; changing its owner policies is for administrators",
+				"tags": [
+					"boards",
+					"staff"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
+						"in": "path",
+						"name": "board",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"name": {
+										"type": "string",
+										"minLength": 2,
+										"maxLength": 60
+									},
+									"description": {
+										"type": "string",
+										"maxLength": 280
+									},
+									"intro": {
+										"type": "string",
+										"maxLength": 20000
+									},
+									"cover": {
+										"type": "string",
+										"maxLength": 300
+									},
+									"owner_policies": {
+										"maxItems": 10,
+										"type": "array",
+										"items": {
+											"type": "string"
+										}
+									}
+								},
+								"required": [
+									"name",
+									"description",
+									"intro"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Ok"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/boards/{board}/topics": {
+			"put": {
+				"operationId": "putBoardsByBoardTopics",
+				"x-scope": "admin",
+				"x-action": "forum:board:edit",
+				"summary": "Choose the topics of a board",
+				"tags": [
+					"boards",
+					"staff"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
+						"in": "path",
+						"name": "board",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"topics": {
+										"maxItems": 10,
+										"type": "array",
+										"items": {
+											"type": "string",
+											"pattern": "^[a-z0-9][a-z0-9-]{1,38}$"
+										}
+									}
+								},
+								"required": [
+									"topics"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "array",
+									"items": {
+										"$ref": "#/components/schemas/TopicRef"
+									}
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/boards/{board}/{space}": {
+			"patch": {
+				"operationId": "patchBoardsByBoardBySpace",
+				"x-scope": "admin",
+				"x-action": "forum:space:edit",
+				"summary": "Edit a project",
+				"tags": [
+					"boards",
+					"staff"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
+						"in": "path",
+						"name": "board",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "path",
+						"name": "space",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"name": {
+										"type": "string",
+										"minLength": 2,
+										"maxLength": 60
+									},
+									"summary": {
+										"type": "string",
+										"maxLength": 280
+									},
+									"repo_url": {
+										"type": "string",
+										"maxLength": 300
+									},
+									"homepage": {
+										"type": "string",
+										"maxLength": 300
+									}
+								},
+								"required": [
+									"name",
+									"summary"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Ok"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"operationId": "deleteBoardsByBoardBySpace",
+				"x-scope": "admin",
+				"x-action": "forum:space:delete",
+				"summary": "Delete a project",
+				"tags": [
+					"boards",
+					"staff"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
+						"in": "path",
+						"name": "board",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "path",
+						"name": "space",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Ok"
 								}
 							}
 						}

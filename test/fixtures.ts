@@ -295,3 +295,23 @@ export const ticketPage: S['TicketPage'] = {
 };
 
 export const ok: S['Ok'] = { ok: true };
+
+export const access: S['Access'] = {
+	scope: 'site:root:main',
+	groups: [
+		{
+			id: 4,
+			board_id: null,
+			space_id: null,
+			space_slug: null,
+			space_name: null,
+			builtin: null,
+			name: 'Helpers',
+			description: '',
+			scope: 'site:root:main',
+			bindings: [{ id: 9, policy: 'board:role:moderator', resource: 'forum:board:tech' }],
+			members: [{ name: 'lin', avatar_url: null }],
+		},
+	],
+	spaces: [],
+};

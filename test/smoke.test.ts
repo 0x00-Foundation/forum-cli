@@ -21,4 +21,11 @@ describe.skipIf(!site)('smoke against a live site ($FORUM_CLI_SMOKE_SITE)', () =
 		expect(r.stdout).not.toContain('"code"');
 		expect(r.status).toBe(0);
 	});
+
+	test.skipIf(!token)('staff commands follow the staff scopes the site grants the token', async () => {
+		const who = await cli(['whoami', '--json'], live, { env });
+		const staff = who.json<{ token: { staff: string[] } }>().token.staff;
+		const access = await cli(['admin', 'access', '--json'], live, { env });
+		expect(access.status).toBe(staff.includes('admin') ? 0 : 4);
+	});
 });
