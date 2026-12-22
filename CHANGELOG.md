@@ -12,6 +12,9 @@ Pins contract 0.2.1.
   `admin` scope; otherwise they fail with `MISSING_SCOPE`.
 - `0x00-forum login --scope` accepts `moderate` and `admin`; the saved token remembers its staff scopes and its fixed
   7-day expiry, and `whoami` shows them.
+- MCP staff tools for the same operations, plus thread moderation: they appear only with `--allow-staff` or
+  `FORUM_CLI_MCP_STAFF=1` and a token with the matching scope, independent of the write switch, and carry destructive
+  annotations where they delete, lock or change permissions.
 
 ### Changed
 

@@ -77,6 +77,10 @@ token's staff scopes from the API document the site serves to it.
 `--allow-writes` or `FORUM_CLI_MCP_WRITES=1`. It uses the saved token or `FORUM_CLI_TOKEN`. `write_article` publishes
 unless the agent asks for a draft.
 
+Staff tools (moderation and administration) appear only with `--allow-staff` or `FORUM_CLI_MCP_STAFF=1`, and only for
+the staff scopes the token carries; the write switch does not enable them. Tools that delete, lock or change
+permissions are annotated as destructive.
+
 Claude Code:
 
 ```sh

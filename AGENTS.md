@@ -34,6 +34,7 @@ in `contract/openapi.json` and generates the typed client types in `src/api/sche
 - `src/staff.ts`: the staff operations of the contract (`STAFF_OPERATIONS`, checked against the contract by a test),
   their requests, and how a token's staff scopes are learnt; shared by the CLI's `moderate` and `admin` commands and the
   MCP server.
+- `src/mcp-staff.ts`: the MCP staff tools, registered per staff scope when the server runs with `--allow-staff`.
 - `src/render.ts`: the human form of threads, articles, RFCs, comments and notifications.
 - `src/input.ts`: Markdown bodies from `--body`, `--file` or standard input.
 - `src/client.ts`, `src/config.ts`, `src/errors.ts`, `src/format.ts`, `src/io.ts`, `src/args.ts`: shared parts.
