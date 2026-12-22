@@ -61,3 +61,7 @@ bun run sync --site https://dev.0x00.community --version 0.2.0   # pin a contrac
 bun test
 bun run build
 ```
+
+## License
+
+[MIT](LICENSE)
