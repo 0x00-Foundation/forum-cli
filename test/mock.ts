@@ -46,6 +46,10 @@ export function mockSite(handlers: Record<string, Handler>) {
 			body: text ? JSON.parse(text) : bytes?.length ? bytes : undefined,
 		};
 		seen.push(req);
+		const type = request.headers.get('content-type') ?? '';
+		const media = /^image\//.test(type) && path === '/uploads';
+		if (request.method !== 'GET' && !type.startsWith('application/json') && !media)
+			return Response.json({ error: 'origin' }, { status: 403 });
 		const found = operation(request.method, path);
 		if (!found) throw new Error(`not in the contract: ${request.method} ${path}`);
 		const declared = new Set((found.op.parameters ?? []).filter((p) => p.in === 'query').map((p) => p.name));

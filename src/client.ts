@@ -20,8 +20,14 @@ const headers = (c: Connection): Record<string, string> => ({
 	...(c.token ? { authorization: `Bearer ${c.token}` } : {}),
 });
 
+const typed = (fetch: Connection['fetch']) => (request: Request) => {
+	if (request.method !== 'GET' && !request.headers.has('content-type'))
+		request.headers.set('content-type', 'application/json');
+	return fetch(request);
+};
+
 export const connect = (c: Connection) =>
-	createClient<paths>({ baseUrl: `${c.site}/api`, fetch: c.fetch, headers: headers(c) });
+	createClient<paths>({ baseUrl: `${c.site}/api`, fetch: typed(c.fetch), headers: headers(c) });
 
 interface Answer<T> {
 	data?: T;
@@ -45,10 +51,10 @@ export const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const;
 export type Method = (typeof METHODS)[number];
 
 async function send(c: Connection, method: Method, path: string, body: unknown): Promise<Answer<unknown>> {
-	const response = await c.fetch(
+	const response = await typed(c.fetch)(
 		new Request(`${c.site}/api${path}`, {
 			method,
-			headers: body === undefined ? headers(c) : { ...headers(c), 'content-type': 'application/json' },
+			headers: headers(c),
 			body: body === undefined ? undefined : JSON.stringify(body),
 		}),
 	);
