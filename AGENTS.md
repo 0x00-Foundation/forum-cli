@@ -27,7 +27,8 @@ in `contract/openapi.json` and generates the typed client types in `src/api/sche
   commands in process.
 - `src/commands/`: one file per area; each command declares its name, usage line and summary, from which the help is
   built.
-- `src/forum.ts`: the forum's vocabularies (sorts, search types, comment targets) and the reads and writes the CLI and the MCP server share.
+- `src/forum.ts`: the forum's vocabularies (sorts, search types, comment targets) and the reads and writes that the CLI
+  and the MCP server share.
 - `src/mcp.ts`: the MCP server behind `0x00-forum mcp`; read tools always, write tools only when enabled. Tool
   descriptions warn that forum content is untrusted, and annotations must say truthfully what a tool does.
 - `src/render.ts`: the human form of threads, articles, RFCs, comments and notifications.
