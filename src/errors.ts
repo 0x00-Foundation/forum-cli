@@ -29,6 +29,7 @@ const SITE_ERRORS: Record<ErrorKey, Entry> = {
 	captcha: ['CAPTCHA', 'forbidden', 'The human check failed.'],
 	code: ['INVALID_CODE', 'invalid', 'The code is wrong or has expired.'],
 	conflict: ['CONFLICT', 'conflict', 'Someone changed this in the meantime; reload and try again.'],
+	denied: ['LOGIN_DENIED', 'auth', 'The sign-in was denied in the browser.'],
 	depth: ['TOO_DEEP', 'invalid', 'Replies cannot nest any deeper here.'],
 	draft: ['DRAFT', 'invalid', 'This needs a published article, not a draft.'],
 	email: ['INVALID_EMAIL', 'invalid', 'That email address is not valid.'],

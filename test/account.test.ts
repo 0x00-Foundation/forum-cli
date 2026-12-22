@@ -161,6 +161,18 @@ describe('login', () => {
 		expect(existsSync(configPath(r.env))).toBe(false);
 	});
 
+	test('stops when the sign-in is denied in the browser', async () => {
+		const site = mockSite({
+			'POST /cli/login': () => started,
+			'POST /cli/token': () => ({ status: 403, body: { error: 'denied' } }),
+		});
+		const r = await cli(['login', '--no-browser', '--json'], site);
+		expect(r.status).toBe(EXIT_STATUS.auth);
+		expect(r.json()).toEqual({ code: 'LOGIN_DENIED', message: 'The sign-in was denied in the browser.', status: 403 });
+		expect(r.slept).toHaveLength(1);
+		expect(existsSync(configPath(r.env))).toBe(false);
+	});
+
 	test('stops at once when the code is refused', async () => {
 		const site = mockSite({
 			'POST /cli/login': () => started,

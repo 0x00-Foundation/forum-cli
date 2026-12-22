@@ -17,6 +17,18 @@
 				"scheme": "bearer"
 			}
 		},
+		"parameters": {
+			"ForumClient": {
+				"in": "header",
+				"name": "X-Forum-Client",
+				"required": false,
+				"description": "What kind of client sends the request, as `<kind>` or `<kind> <name>/<version>` with kind one of cli, mcp or api, e.g. `mcp` or `cli 0x00-forum/0.2.0`. Writes record it only as self-reported detail: the server decides the source from the credential, and mcp only refines a write made with an access token.",
+				"schema": {
+					"type": "string",
+					"pattern": "^(cli|mcp|api)( \\S{1,80}/[\\w.+-]{1,30})?$"
+				}
+			}
+		},
 		"schemas": {
 			"User": {
 				"type": "object",
@@ -188,7 +200,8 @@
 							"scopes",
 							"expiry",
 							"scope",
-							"reauth"
+							"reauth",
+							"denied"
 						]
 					}
 				},
@@ -296,6 +309,53 @@
 					"turnstileSiteKey",
 					"githubEnabled",
 					"token"
+				],
+				"additionalProperties": false
+			},
+			"Confirmation": {
+				"type": "object",
+				"properties": {
+					"recent": {
+						"type": "boolean"
+					},
+					"until": {
+						"anyOf": [
+							{
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"passkey": {
+						"type": "boolean"
+					},
+					"totp": {
+						"type": "boolean"
+					},
+					"email": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"github": {
+						"type": [
+							"string",
+							"null"
+						]
+					}
+				},
+				"required": [
+					"recent",
+					"until",
+					"passkey",
+					"totp",
+					"email",
+					"github"
 				],
 				"additionalProperties": false
 			},
@@ -2639,6 +2699,92 @@
 				],
 				"additionalProperties": false
 			},
+			"WriteSource": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					},
+					"action": {
+						"type": "string",
+						"enum": [
+							"create",
+							"edit"
+						]
+					},
+					"author": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"client": {
+						"type": "string",
+						"enum": [
+							"web",
+							"cli",
+							"mcp",
+							"api"
+						]
+					},
+					"token_id": {
+						"anyOf": [
+							{
+								"type": "integer",
+								"minimum": -9007199254740991,
+								"maximum": 9007199254740991
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"token_name": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"client_name": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"client_version": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"user_agent": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"created_at": {
+						"type": "integer",
+						"minimum": -9007199254740991,
+						"maximum": 9007199254740991
+					}
+				},
+				"required": [
+					"id",
+					"action",
+					"author",
+					"client",
+					"token_id",
+					"token_name",
+					"client_name",
+					"client_version",
+					"user_agent",
+					"created_at"
+				],
+				"additionalProperties": false
+			},
 			"Board": {
 				"type": "object",
 				"properties": {
@@ -3339,7 +3485,11 @@
 				"tags": [
 					"account"
 				],
-				"parameters": [],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					}
+				],
 				"responses": {
 					"200": {
 						"description": "OK",
@@ -3369,7 +3519,11 @@
 				"tags": [
 					"account"
 				],
-				"parameters": [],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					}
+				],
 				"requestBody": {
 					"required": true,
 					"content": {
@@ -3420,7 +3574,11 @@
 				"tags": [
 					"account"
 				],
-				"parameters": [],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					}
+				],
 				"responses": {
 					"200": {
 						"description": "OK",
@@ -3452,7 +3610,11 @@
 				"tags": [
 					"account"
 				],
-				"parameters": [],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					}
+				],
 				"requestBody": {
 					"required": true,
 					"content": {
@@ -3509,31 +3671,25 @@
 			}
 		},
 		"/cli/request": {
-			"post": {
-				"operationId": "postCliRequest",
+			"get": {
+				"operationId": "getCliRequest",
 				"summary": "The client and scopes of a waiting device sign-in",
 				"tags": [
 					"account"
 				],
-				"parameters": [],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"type": "object",
-								"properties": {
-									"code": {
-										"type": "string"
-									}
-								},
-								"required": [
-									"code"
-								]
-							}
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
+						"in": "query",
+						"name": "code",
+						"required": true,
+						"schema": {
+							"type": "string"
 						}
 					}
-				},
+				],
 				"responses": {
 					"200": {
 						"description": "OK",
@@ -3565,7 +3721,65 @@
 				"tags": [
 					"account"
 				],
-				"parameters": [],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "string"
+									}
+								},
+								"required": [
+									"code"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Ok"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/cli/deny": {
+			"post": {
+				"operationId": "postCliDeny",
+				"summary": "Deny a device sign-in; the CLI then gets denied instead of waiting",
+				"tags": [
+					"account"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					}
+				],
 				"requestBody": {
 					"required": true,
 					"content": {
@@ -3615,7 +3829,11 @@
 				"tags": [
 					"account"
 				],
-				"parameters": [],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					}
+				],
 				"requestBody": {
 					"required": true,
 					"content": {
@@ -3660,6 +3878,186 @@
 				}
 			}
 		},
+		"/auth/confirm": {
+			"get": {
+				"operationId": "getAuthConfirm",
+				"summary": "Whether this browser session confirmed it is you recently, and the ways it can",
+				"tags": [
+					"account"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Confirmation"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/auth/confirm/code": {
+			"post": {
+				"operationId": "postAuthConfirmCode",
+				"summary": "Email a code to confirm it is you; for accounts without two-factor sign-in",
+				"tags": [
+					"account"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Ok"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/auth/confirm/email": {
+			"post": {
+				"operationId": "postAuthConfirmEmail",
+				"summary": "Confirm it is you with the emailed code",
+				"tags": [
+					"account"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "string"
+									}
+								},
+								"required": [
+									"code"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Ok"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/auth/confirm/totp": {
+			"post": {
+				"operationId": "postAuthConfirmTotp",
+				"summary": "Confirm it is you with an authenticator or recovery code",
+				"tags": [
+					"account"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "string"
+									}
+								},
+								"required": [
+									"code"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Ok"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
 		"/security/devices": {
 			"get": {
 				"operationId": "getSecurityDevices",
@@ -3667,7 +4065,11 @@
 				"tags": [
 					"account"
 				],
-				"parameters": [],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					}
+				],
 				"responses": {
 					"200": {
 						"description": "OK",
@@ -3703,6 +4105,9 @@
 					"account"
 				],
 				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
 					{
 						"in": "path",
 						"name": "id",
@@ -3743,7 +4148,11 @@
 				"tags": [
 					"tokens"
 				],
-				"parameters": [],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					}
+				],
 				"responses": {
 					"200": {
 						"description": "OK",
@@ -3776,7 +4185,11 @@
 				"tags": [
 					"tokens"
 				],
-				"parameters": [],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					}
+				],
 				"requestBody": {
 					"required": true,
 					"content": {
@@ -3850,6 +4263,9 @@
 				],
 				"parameters": [
 					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
 						"in": "path",
 						"name": "id",
 						"required": true,
@@ -3882,6 +4298,97 @@
 				}
 			}
 		},
+		"/token": {
+			"delete": {
+				"operationId": "deleteToken",
+				"summary": "Revoke the access token making this request",
+				"tags": [
+					"tokens"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Ok"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/token-reports": {
+			"post": {
+				"operationId": "postTokenReports",
+				"summary": "Report a leaked access token: it is revoked at once and its owner told; the answer is always the same",
+				"tags": [
+					"tokens"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"token": {
+										"type": "string",
+										"maxLength": 200
+									}
+								},
+								"required": [
+									"token"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Ok"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
 		"/uploads": {
 			"post": {
 				"operationId": "postUploads",
@@ -3889,7 +4396,11 @@
 				"tags": [
 					"uploads"
 				],
-				"parameters": [],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					}
+				],
 				"requestBody": {
 					"required": true,
 					"content": {
@@ -3956,7 +4467,11 @@
 				"tags": [
 					"topics"
 				],
-				"parameters": [],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					}
+				],
 				"responses": {
 					"200": {
 						"description": "OK",
@@ -3992,6 +4507,9 @@
 					"topics"
 				],
 				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
 					{
 						"in": "path",
 						"name": "slug",
@@ -4033,6 +4551,9 @@
 					"articles"
 				],
 				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
 					{
 						"in": "query",
 						"name": "board",
@@ -4112,7 +4633,11 @@
 				"tags": [
 					"articles"
 				],
-				"parameters": [],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					}
+				],
 				"requestBody": {
 					"required": true,
 					"content": {
@@ -4207,7 +4732,11 @@
 				"tags": [
 					"articles"
 				],
-				"parameters": [],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					}
+				],
 				"responses": {
 					"200": {
 						"description": "OK",
@@ -4240,6 +4769,9 @@
 					"articles"
 				],
 				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
 					{
 						"in": "path",
 						"name": "id",
@@ -4279,6 +4811,9 @@
 					"articles"
 				],
 				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
 					{
 						"in": "path",
 						"name": "id",
@@ -4382,6 +4917,9 @@
 				],
 				"parameters": [
 					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
 						"in": "path",
 						"name": "id",
 						"required": true,
@@ -4422,6 +4960,9 @@
 					"articles"
 				],
 				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
 					{
 						"in": "path",
 						"name": "id",
@@ -4469,6 +5010,9 @@
 					"articles"
 				],
 				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
 					{
 						"in": "path",
 						"name": "id",
@@ -4518,6 +5062,9 @@
 					"comments"
 				],
 				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
 					{
 						"in": "path",
 						"name": "kind",
@@ -4594,6 +5141,9 @@
 					"comments"
 				],
 				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
 					{
 						"in": "path",
 						"name": "kind",
@@ -4678,6 +5228,9 @@
 				],
 				"parameters": [
 					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
 						"in": "path",
 						"name": "id",
 						"required": true,
@@ -4716,6 +5269,9 @@
 					"comments"
 				],
 				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
 					{
 						"in": "path",
 						"name": "id",
@@ -4775,6 +5331,9 @@
 				],
 				"parameters": [
 					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
 						"in": "path",
 						"name": "id",
 						"required": true,
@@ -4815,6 +5374,9 @@
 					"rfcs"
 				],
 				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
 					{
 						"in": "query",
 						"name": "status",
@@ -4875,6 +5437,9 @@
 				],
 				"parameters": [
 					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
 						"in": "path",
 						"name": "id",
 						"required": true,
@@ -4914,7 +5479,11 @@
 				"tags": [
 					"announcements"
 				],
-				"parameters": [],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					}
+				],
 				"responses": {
 					"200": {
 						"description": "OK",
@@ -4947,6 +5516,9 @@
 					"tickets"
 				],
 				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
 					{
 						"in": "query",
 						"name": "status",
@@ -5011,7 +5583,11 @@
 				"tags": [
 					"tickets"
 				],
-				"parameters": [],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					}
+				],
 				"requestBody": {
 					"required": true,
 					"content": {
@@ -5074,6 +5650,9 @@
 				],
 				"parameters": [
 					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
 						"in": "path",
 						"name": "id",
 						"required": true,
@@ -5114,6 +5693,9 @@
 					"tickets"
 				],
 				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
 					{
 						"in": "path",
 						"name": "id",
@@ -5185,6 +5767,9 @@
 				],
 				"parameters": [
 					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
 						"in": "query",
 						"name": "filter",
 						"required": false,
@@ -5239,7 +5824,11 @@
 				"tags": [
 					"notifications"
 				],
-				"parameters": [],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					}
+				],
 				"requestBody": {
 					"required": true,
 					"content": {
@@ -5299,6 +5888,9 @@
 					"search"
 				],
 				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
 					{
 						"in": "query",
 						"name": "q",
@@ -5380,6 +5972,9 @@
 				],
 				"parameters": [
 					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
 						"in": "query",
 						"name": "q",
 						"required": true,
@@ -5424,6 +6019,111 @@
 				}
 			}
 		},
+		"/{kind}/{id}/sources": {
+			"get": {
+				"operationId": "getByKindByIdSources",
+				"summary": "Where each write of a post came from; moderators only",
+				"tags": [
+					"moderation"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
+						"in": "path",
+						"name": "kind",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"enum": [
+								"threads",
+								"articles",
+								"rfcs",
+								"comments"
+							]
+						}
+					},
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "integer"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "array",
+									"items": {
+										"$ref": "#/components/schemas/WriteSource"
+									}
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/sources/{id}/revoke": {
+			"post": {
+				"operationId": "postSourcesByIdRevoke",
+				"summary": "Revoke the access token that made a recorded write; moderators only",
+				"tags": [
+					"moderation"
+				],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "integer"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Ok"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "An error; the status code follows the error key.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
 		"/boards": {
 			"get": {
 				"operationId": "getBoards",
@@ -5431,7 +6131,11 @@
 				"tags": [
 					"boards"
 				],
-				"parameters": [],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					}
+				],
 				"responses": {
 					"200": {
 						"description": "OK",
@@ -5467,6 +6171,9 @@
 					"boards"
 				],
 				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
 					{
 						"in": "path",
 						"name": "board",
@@ -5508,6 +6215,9 @@
 					"threads"
 				],
 				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
 					{
 						"in": "query",
 						"name": "board",
@@ -5596,7 +6306,11 @@
 				"tags": [
 					"threads"
 				],
-				"parameters": [],
+				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					}
+				],
 				"requestBody": {
 					"required": true,
 					"content": {
@@ -5685,6 +6399,9 @@
 				],
 				"parameters": [
 					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
 						"in": "path",
 						"name": "id",
 						"required": true,
@@ -5723,6 +6440,9 @@
 					"threads"
 				],
 				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
 					{
 						"in": "path",
 						"name": "id",
@@ -5805,6 +6525,9 @@
 				],
 				"parameters": [
 					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
+					{
 						"in": "path",
 						"name": "id",
 						"required": true,
@@ -5845,6 +6568,9 @@
 					"threads"
 				],
 				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
 					{
 						"in": "path",
 						"name": "id",
@@ -5911,6 +6637,9 @@
 					"threads"
 				],
 				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
 					{
 						"in": "path",
 						"name": "id",
@@ -5979,6 +6708,9 @@
 					"members"
 				],
 				"parameters": [
+					{
+						"$ref": "#/components/parameters/ForumClient"
+					},
 					{
 						"in": "path",
 						"name": "name",
